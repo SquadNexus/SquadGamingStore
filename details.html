@@ -1,647 +1,1070 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Details - Squad Games Store TZ</title>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        /* --- DETAILS PORTAL STYLING WITH CINEMATIC TRANSPARENT HERO BACKGROUND --- */
-        body {
-            background-color: #0b0b0e;
-            color: #fff;
-            font-family: 'Montserrat', sans-serif !important;
-            margin: 0;
-            padding: 0;
-            position: relative;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadGames — Game Details & JSON Builder</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #101726;
+      --panel-2: #162033;
+      --border: #24324d;
+      --text: #e6edf7;
+      --muted: #8fa3bf;
+      --cyan: #00e5ff;
+      --emerald: #10b981;
+      --violet: #a855f7;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
 
-        /* Full page transparent background container with dark overlay */
-        .cinematic-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            overflow: hidden;
-            pointer-events: none;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        .cinematic-backdrop img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: brightness(0.25) blur(8px);
-            transform: scale(1.05);
-        }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(0, 229, 255, 0.07), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.06), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
 
-        .cinematic-backdrop::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(180deg, rgba(11,11,14,0.75) 0%, rgba(11,11,14,0.92) 60%, rgba(11,11,14,0.98) 100%);
-        }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
 
-        .gamingtz-header {
-            background: rgba(15, 15, 20, 0.85);
-            border-bottom: 2px solid rgba(255, 149, 0, 0.3);
-            padding: 15px 30px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            backdrop-filter: blur(12px);
-        }
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
 
-        .details-container {
-            max-width: 1300px;
-            margin: 30px auto;
-            padding: 0 20px;
-            position: relative;
-            z-index: 2;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+    }
 
-        /* Cinematic Hero Layout */
-        .game-hero-wrapper {
-            display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 35px;
-            background: rgba(18, 18, 22, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.85);
-            margin-bottom: 30px;
-            backdrop-filter: blur(8px);
-        }
+    .brand span.accent {
+      color: var(--cyan);
+    }
 
-        @media (max-width: 900px) {
-            .game-hero-wrapper {
-                grid-template-columns: 1fr;
-            }
-        }
+    .badge-pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      font-weight: 600;
+    }
 
-        .game-poster-box {
-            position: relative;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-            height: 420px;
-            background: #000;
-            cursor: pointer;
-        }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-        .game-poster-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s ease;
-        }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
 
-        .game-poster-box:hover img {
-            transform: scale(1.03);
-        }
+    @media (max-width: 980px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        .game-info-content h1 {
-            font-size: 2.3rem;
-            font-weight: 900;
-            color: #fff;
-            margin: 0 0 10px 0;
-            text-transform: uppercase;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
-        }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
 
-        .meta-badges-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 15px 0 20px 0;
-        }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #fff;
+    }
 
-        .meta-badge {
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.12);
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #cbd5e1;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+    .card-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
 
-        .meta-badge.highlight {
-            background: rgba(34, 197, 94, 0.15);
-            color: #22c55e;
-            border-color: rgba(34, 197, 94, 0.3);
-        }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
 
-        .game-synopsis {
-            font-size: 0.92rem;
-            color: #cbd5e1;
-            line-height: 1.6;
-            margin-bottom: 25px;
-        }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
 
-        .genres-pills-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
-        }
+    @media (max-width: 640px) {
+      .form-grid,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        .genre-pill {
-            background: rgba(255, 149, 0, 0.15);
-            color: #ff9500;
-            border: 1px solid rgba(255, 149, 0, 0.3);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 800;
-            text-transform: uppercase;
-        }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
 
-        .action-buttons-row {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
 
-        .portal-btn {
-            background: linear-gradient(135deg, #e50914, #b20710);
-            color: #fff;
-            border: none;
-            padding: 12px 28px;
-            border-radius: 12px;
-            font-weight: 800;
-            font-size: 0.9rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-            box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
-            transition: transform 0.2s;
-        }
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
 
-        .portal-btn:hover {
-            transform: translateY(-2px);
-        }
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+    }
 
-        .portal-btn.secondary {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.15);
-            box-shadow: none;
-        }
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
 
-        /* Two Column Layout for Review & Specs */
-        .info-grid-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
+    .dynamic-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
 
-        @media (max-width: 900px) {
-            .info-grid-section {
-                grid-template-columns: 1fr;
-            }
-        }
+    .dynamic-row.with-size {
+      grid-template-columns: 1fr 1.3fr 0.7fr auto;
+    }
 
-        .content-card-box {
-            background: rgba(18, 18, 22, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 25px;
-            backdrop-filter: blur(8px);
-        }
+    @media (max-width: 640px) {
+      .dynamic-row,
+      .dynamic-row.with-size {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        .content-card-box h3 {
-            font-size: 1.1rem;
-            color: #fff;
-            margin-top: 0;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            padding-bottom: 10px;
-        }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
 
-        /* Clean Spec Table Styling */
-        .spec-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-            font-size: 0.85rem;
-            gap: 15px;
-        }
+    button:active {
+      transform: scale(0.98);
+    }
 
-        .spec-label {
-            color: #94a3b8;
-            font-weight: 700;
-            min-width: 110px;
-            flex-shrink: 0;
-        }
+    .btn-primary {
+      background: var(--cyan);
+      color: #041018;
+    }
 
-        .spec-value {
-            color: #fff;
-            font-weight: 600;
-            text-align: right;
-            word-break: break-word;
-            line-height: 1.4;
-        }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #041810;
+    }
 
-        /* Screenshots Gallery */
-        .screenshots-gallery-box {
-            background: rgba(18, 18, 22, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 25px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(8px);
-        }
+    .btn-violet {
+      background: var(--violet);
+      color: #fff;
+    }
 
-        .screenshots-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
 
-        .screenshot-thumb {
-            height: 130px;
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.1);
-            cursor: pointer;
-        }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
 
-        .screenshot-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
 
-        .screenshot-thumb:hover img {
-            transform: scale(1.05);
-        }
+    .ai-box {
+      border: 1px dashed rgba(168, 85, 247, 0.55);
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.08), rgba(0, 229, 255, 0.03));
+    }
 
-        /* Comments Section */
-        .comments-section-box {
-            background: rgba(18, 18, 22, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 25px;
-            margin-bottom: 30px;
-            backdrop-filter: blur(8px);
-        }
+    .preview-banner {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
 
-        .comment-input-box {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 25px;
-        }
+    .preview-cover {
+      width: 96px;
+      height: 128px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
 
-        .comment-input-box input, .comment-input-box textarea {
-            background: rgba(0,0,0,0.4);
-            border: 1px solid rgba(255,255,255,0.12);
-            padding: 12px 16px;
-            border-radius: 10px;
-            color: #fff;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 0.88rem;
-            outline: none;
-        }
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
 
-        .comment-input-box textarea {
-            height: 100px;
-            resize: vertical;
-        }
+    .tag {
+      font-size: 0.73rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
 
-        .comment-item {
-            background: rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px;
-        }
+    .tag.cyan {
+      color: var(--cyan);
+      border-color: rgba(0, 229, 255, 0.3);
+      background: rgba(0, 229, 255, 0.08);
+    }
 
-        .comment-author {
-            font-weight: 700;
-            color: #ff9500;
-            font-size: 0.85rem;
-            margin-bottom: 4px;
-        }
+    .tag.emerald {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+    }
 
-        .comment-text {
-            color: #cbd5e1;
-            font-size: 0.85rem;
-            line-height: 1.4;
-        }
+    .link-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
-        /* Recommended Games Section */
-        .recommended-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
-            margin-top: 15px;
-        }
-    </style>
+    .link-pill {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      text-decoration: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .link-pill.direct {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .link-pill.torrent {
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #d8b4fe;
+    }
+
+    pre.json-out {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      color: #a5f3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      max-height: 440px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      margin-top: 8px;
+      min-height: 18px;
+      color: var(--cyan);
+    }
+
+    .collection-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+  </style>
 </head>
 <body>
-
-    <!-- Cinematic Transparent Background Backdrop -->
-    <div class="cinematic-backdrop">
-        <img id="backdropImg" src="" alt="Backdrop">
-    </div>
-
-    <!-- Top Header -->
-    <header class="gamingtz-header">
-        <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
-            <div style="font-family: 'Permanent Marker', cursive; font-size: 1.8rem; color: #fff;">SquAd<span style="color: #ff9500;">GameZ</span></div>
-            <span style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; color: #cbd5e1;">STORE</span>
-        </a>
-        <a href="index.html" class="portal-btn secondary" style="padding: 8px 16px; font-size: 0.8rem;"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span>SQUAD<span class="accent">GAMES</span></span>
+        <span class="badge-pill">DETAILS & JSON BUILDER</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-ghost btn-sm" id="loadSampleBtn">Load GTA V Sample</button>
+        <button type="button" class="btn-ghost btn-sm" id="clearFormBtn">Reset Form</button>
+        <button type="button" class="btn-emerald btn-sm" id="downloadJsonBtn">Download JSON File</button>
+      </div>
     </header>
 
-    <div class="details-container">
-        <!-- Game Hero Overview Box -->
-        <div class="game-hero-wrapper" id="gameHeroContainer">
-            <div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
-                <div class="spinner"></div>
-                <p style="color: #94a3b8;">Loading game details...</p>
-            </div>
+    <!-- Optional AI Assistant Panel -->
+    <section class="card ai-box">
+      <div class="card-title">
+        <span>Optional AI Auto-Fill Assistant (Paste Source Text / Page Notes)</span>
+        <span class="badge-pill">OPTIONAL</span>
+      </div>
+      <p class="card-sub">
+        Paste text copied from a game page, repack notes, or rough details below. Add a Gemini API key to use AI structuring, or leave the key empty to run a quick built-in text parser.
+      </p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="aiApiKey">Gemini API Key (Optional — stored only in your browser)</label>
+          <input type="password" id="aiApiKey" placeholder="AIza..." autocomplete="off" />
         </div>
-
-        <!-- Installation & PC Requirements Grid -->
-        <div class="info-grid-section" id="infoGridSection" style="display: none;">
-            <!-- Installation & Notes -->
-            <div class="content-card-box">
-                <h3><i class="fa-solid fa-circle-info" style="color: #38bdf8;"></i> Installation & Setup Guide</h3>
-                <div style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.6;">
-                    <p><i class="fa-solid fa-check" style="color: #22c55e; margin-right: 6px;"></i> Game is pre-installed / portable, therefore you do not need complex installation setups.</p>
-                    <p><i class="fa-solid fa-check" style="color: #22c55e; margin-right: 6px;"></i> Extract the downloaded ZIP or RAR package using WinRAR or 7-Zip.</p>
-                    <p><i class="fa-solid fa-check" style="color: #22c55e; margin-right: 6px;"></i> Run the game executable as Administrator. Fully tested and verified for Tanzania PCs.</p>
-                    <div style="background: rgba(255,149,0,0.1); border-left: 3px solid #ff9500; padding: 10px; border-radius: 4px; margin-top: 15px;">
-                        <b style="color: #ff9500;">Important Note:</b> Disable Windows Defender real-time protection temporarily during extraction if needed to prevent false positives.
-                    </div>
-                </div>
-            </div>
-
-            <!-- PC Requirements (Structured cleanly line-by-line) -->
-            <div class="content-card-box">
-                <h3><i class="fa-solid fa-laptop-code" style="color: #ff9500;"></i> System Requirements</h3>
-                <div id="systemRequirementsContent">
-                    <div class="spec-row"><span class="spec-label">OS</span><span class="spec-value" id="reqOS">Windows 10 / 11 (64-bit)</span></div>
-                    <div class="spec-row"><span class="spec-label">Processor</span><span class="spec-value" id="reqCPU">Intel Core i5 / AMD Ryzen 5</span></div>
-                    <div class="spec-row"><span class="spec-label">Memory (RAM)</span><span class="spec-value" id="reqRAM">8 GB / 16 GB RAM</span></div>
-                    <div class="spec-row"><span class="spec-label">Graphics</span><span class="spec-value" id="reqGPU">NVIDIA GeForce GTX 970 / AMD RX 470</span></div>
-                    <div class="spec-row"><span class="spec-label">Storage</span><span class="spec-value" id="reqStorage">Available Hard Disk Space</span></div>
-                    <div class="spec-row"><span class="spec-label">DirectX</span><span class="spec-value">Version 11 Compatible</span></div>
-                </div>
-            </div>
+        <div class="field">
+          <label for="aiSourceUrl">Source Page URL (Optional reference note)</label>
+          <input type="url" id="aiSourceUrl" placeholder="https://ankergames.net/..." />
         </div>
+      </div>
+      <div class="field">
+        <label for="aiRawInput">Paste Game Description, Specs, Version, Size, or Links</label>
+        <textarea id="aiRawInput" placeholder="Example: Grand Theft Auto V v1.0.3411, Size 112 GB, Developer Rockstar North, OS Windows 10/11, RAM 8 GB, Direct link https://... Magnet magnet:?xt=urn:btih:..."></textarea>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button type="button" class="btn-violet" id="aiFillBtn">Auto-Fill Form from Text</button>
+        <span class="status-msg" id="aiStatus"></span>
+      </div>
+    </section>
 
-        <!-- Screenshots Gallery Section -->
-        <div class="screenshots-gallery-box" id="screenshotsGalleryBox" style="display: none;">
-            <h3 class="section-title"><i class="fa-solid fa-images" style="color: #e50914;"></i> Game Screenshots Gallery</h3>
-            <div class="screenshots-grid" id="screenshotsGridContainer"></div>
-        </div>
-
-        <!-- Similar / Recommended Games Section -->
-        <div class="content-card-box" id="recommendedSection" style="display: none; margin-bottom: 30px;">
-            <h3 class="section-title"><i class="fa-solid fa-fire" style="color: #ff9500;"></i> Recommended & Similar Games</h3>
-            <div class="recommended-grid" id="recommendedGrid"></div>
-        </div>
-
-        <!-- Interactive Comments & Reviews Section -->
-        <div class="comments-section-box">
-            <h3 class="section-title" style="margin-bottom: 20px;"><i class="fa-solid fa-comments" style="color: #38bdf8;"></i> Player Reviews & Comments</h3>
-            
-            <div class="comment-input-box">
-                <input type="text" id="commentAuthorInput" placeholder="Jina lako (Your Name)...">
-                <textarea id="commentTextInput" placeholder="Andika maoni yako hapa (Write your review/comment)..."></textarea>
-                <button class="portal-btn" style="align-self: flex-start; padding: 10px 22px;" onclick="postComment()"><i class="fa-solid fa-paper-plane"></i> Tuma Maoni</button>
+    <div class="grid-main">
+      <!-- Left Column: Input Form -->
+      <div>
+        <form id="gameForm" autocomplete="off">
+          <div class="card">
+            <div class="card-title">1. Core Game Metadata</div>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="id">ID</label>
+                <input type="number" id="id" value="1" min="1" required />
+              </div>
+              <div class="field">
+                <label for="platform">Platform</label>
+                <select id="platform">
+                  <option value="PC">PC</option>
+                  <option value="Android">Android</option>
+                  <option value="PC / Android">PC / Android</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="price">Price</label>
+                <input type="text" id="price" value="Free" placeholder="Free or TZS 5,000" />
+              </div>
             </div>
 
-            <div id="commentsListContainer">
-                <!-- Dynamically loaded comments -->
+            <div class="form-grid">
+              <div class="field">
+                <label for="title">Game Title</label>
+                <input type="text" id="title" value="Grand Theft Auto V" required />
+              </div>
+              <div class="field">
+                <label for="version">Version / Build</label>
+                <input type="text" id="version" value="v1.0.3411 / Build 16667891" />
+              </div>
             </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="size">Size</label>
+                <input type="text" id="size" value="112 GB" />
+              </div>
+              <div class="field">
+                <label for="developer">Developer</label>
+                <input type="text" id="developer" value="Rockstar North" />
+              </div>
+              <div class="field">
+                <label for="badge">Badge</label>
+                <input type="text" id="badge" value="UPDATED" placeholder="UPDATED, REPACK, NEW..." />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="releaseDate">Release Date</label>
+                <input type="date" id="releaseDate" value="2015-04-14" />
+              </div>
+              <div class="field">
+                <label for="updatedAt">Updated Date</label>
+                <input type="date" id="updatedAt" value="2026-11-10" />
+              </div>
+              <div class="field">
+                <label for="category">Categories (comma-separated)</label>
+                <input type="text" id="category" value="Action, Open World" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="image">Cover Image URL</label>
+              <input type="url" id="image" value="https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png" />
+            </div>
+
+            <div class="field">
+              <label for="screenshots">Screenshots URLs (one per line or comma-separated)</label>
+              <textarea id="screenshots" placeholder="https://example.com/screen1.jpg&#10;https://example.com/screen2.jpg"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea id="description">Open-world action-adventure game set in Los Santos and Blaine County.</textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">2. System Requirements</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="req_os">OS</label>
+                <input type="text" id="req_os" value="Windows 10/11 (64-bit)" />
+              </div>
+              <div class="field">
+                <label for="req_cpu">CPU</label>
+                <input type="text" id="req_cpu" value="Intel Core i5 3470 @ 3.2GHz" />
+              </div>
+              <div class="field">
+                <label for="req_ram">RAM</label>
+                <input type="text" id="req_ram" value="8 GB" />
+              </div>
+              <div class="field">
+                <label for="req_gpu">GPU</label>
+                <input type="text" id="req_gpu" value="NVIDIA GTX 660 2GB" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="req_storage">Storage</label>
+              <input type="text" id="req_storage" value="115 GB" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>3. Direct Download Links</span>
+              <button type="button" class="btn-ghost btn-sm" id="addDirectBtn">+ Add Direct Link</button>
+            </div>
+            <div id="directLinksList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">4. Torrent / Magnet Download</div>
+            <div class="field">
+              <label for="torrent_magnet">Magnet Link</label>
+              <input type="text" id="torrent_magnet" value="magnet:?xt=urn:btih:EXAMPLE_HASH_HERE" />
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="torrent_file">.Torrent File URL</label>
+                <input type="url" id="torrent_file" placeholder="https://.../game.torrent" />
+              </div>
+              <div class="field">
+                <label for="torrent_seeders">Seeders / Speed Status</label>
+                <input type="text" id="torrent_seeders" value="High Speed" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>5. Cloud Mirrors</span>
+              <button type="button" class="btn-ghost btn-sm" id="addMirrorBtn">+ Add Mirror</button>
+            </div>
+            <div id="mirrorsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>6. Multi-Part Links</span>
+              <button type="button" class="btn-ghost btn-sm" id="addPartBtn">+ Add Part</button>
+            </div>
+            <div id="partsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">7. Installation Notes</div>
+            <div class="field">
+              <label for="installNotes">One instruction per line</label>
+              <textarea id="installNotes">Extract Part 1 using WinRAR or 7-Zip (all parts must be in the same folder).
+Run setup.exe as Administrator and wait for installation to finish.
+Launch the game from the desktop shortcut as Administrator.</textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Live Preview & JSON Output -->
+      <div>
+        <div class="card">
+          <div class="card-title">Live Game Details Preview</div>
+          <div class="preview-banner">
+            <img id="prevCover" class="preview-cover" src="https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png" alt="Cover preview" />
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+                <h2 id="prevTitle" style="font-size:1.15rem;">Grand Theft Auto V</h2>
+                <span class="tag cyan" id="prevBadge">UPDATED</span>
+              </div>
+              <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+                <span id="prevVersion">v1.0.3411 / Build 16667891</span> • <span id="prevDev">Rockstar North</span>
+              </div>
+              <div class="tags-row">
+                <span class="tag" id="prevPlatform">PC</span>
+                <span class="tag emerald" id="prevPrice">Free</span>
+                <span class="tag" id="prevSize">112 GB</span>
+                <span class="tag" id="prevCategory">Action, Open World</span>
+              </div>
+              <p id="prevDesc" style="font-size:0.82rem; color:var(--muted);"></p>
+            </div>
+          </div>
+
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Download Sources Preview:</div>
+          <div class="link-pills" id="prevLinks"></div>
         </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Generated JSON Output</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-primary btn-sm" id="copyJsonBtn">Copy JSON</button>
+              <button type="button" class="btn-emerald btn-sm" id="addToListBtn">+ Add to games.json List</button>
+            </div>
+          </div>
+
+          <div class="collection-bar">
+            <span>Saved in current <code>games.json</code> list: <strong id="listCount">0</strong> game(s)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-ghost btn-sm" id="toggleModeBtn">Mode: Single Object</button>
+              <button type="button" class="btn-danger btn-sm" id="clearListBtn">Clear List</button>
+            </div>
+          </div>
+
+          <pre class="json-out" id="jsonOutput"></pre>
+          <div class="status-msg" id="jsonStatus"></div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Fullscreen Image Modal -->
-    <div id="fullscreen-overlay" class="fullscreen-overlay" onclick="closeFullScreen()" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 99999; align-items: center; justify-content: center;">
-        <span class="fullscreen-close" style="position: absolute; top: 20px; right: 30px; color: #fff; font-size: 2.5rem; cursor: pointer;">&times;</span>
-        <img id="fullscreen-img" class="fullscreen-img" src="" alt="Fullscreen View" style="max-width: 90%; max-height: 90vh; border-radius: 8px;">
-    </div>
+  <script>
+    const directListEl = document.getElementById("directLinksList");
+    const mirrorsListEl = document.getElementById("mirrorsList");
+    const partsListEl = document.getElementById("partsList");
+    const jsonOutputEl = document.getElementById("jsonOutput");
+    const jsonStatusEl = document.getElementById("jsonStatus");
+    const aiStatusEl = document.getElementById("aiStatus");
 
-    <script>
-        let currentGameData = null;
-        let allGamesCatalog = [];
+    let gamesCollection = [];
+    let outputArrayMode = false; // false = single object, true = gamesCollection array
 
-        document.addEventListener("DOMContentLoaded", async () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const gameId = urlParams.get('id');
+    function createDirectRow(host = "", url = "", size = "") {
+      const row = document.createElement("div");
+      row.className = "dynamic-row with-size";
+      row.innerHTML = `
+        <input type="text" class="d-host" placeholder="Host (e.g. Buzzheavier)" value="${escapeAttr(host)}" />
+        <input type="url" class="d-url" placeholder="https://direct-link..." value="${escapeAttr(url)}" />
+        <input type="text" class="d-size" placeholder="Size (e.g. 112 GB)" value="${escapeAttr(size)}" />
+        <button type="button" class="btn-danger btn-sm remove-row" title="Remove">✕</button>
+      `;
+      row.querySelector(".remove-row").addEventListener("click", () => {
+        row.remove();
+        updateAll();
+      });
+      row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateAll));
+      directListEl.appendChild(row);
+    }
 
-            if (!gameId) {
-                window.location.href = 'index.html';
-                return;
-            }
+    function createMirrorRow(host = "", url = "") {
+      const row = document.createElement("div");
+      row.className = "dynamic-row";
+      row.innerHTML = `
+        <input type="text" class="m-host" placeholder="Host (e.g. Gofile, Pixeldrain)" value="${escapeAttr(host)}" />
+        <input type="url" class="m-url" placeholder="https://mirror-link..." value="${escapeAttr(url)}" />
+        <button type="button" class="btn-danger btn-sm remove-row" title="Remove">✕</button>
+      `;
+      row.querySelector(".remove-row").addEventListener("click", () => {
+        row.remove();
+        updateAll();
+      });
+      row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateAll));
+      mirrorsListEl.appendChild(row);
+    }
 
-            try {
-                const response = await fetch('./games.json');
-                const data = await response.json();
-                allGamesCatalog = Array.isArray(data) ? data : (data.games || data.data || []);
+    function createPartRow(label = "", url = "") {
+      const row = document.createElement("div");
+      row.className = "dynamic-row";
+      row.innerHTML = `
+        <input type="text" class="p-label" placeholder="Label (e.g. Part 1 (MediaFire))" value="${escapeAttr(label)}" />
+        <input type="url" class="p-url" placeholder="https://part-link..." value="${escapeAttr(url)}" />
+        <button type="button" class="btn-danger btn-sm remove-row" title="Remove">✕</button>
+      `;
+      row.querySelector(".remove-row").addEventListener("click", () => {
+        row.remove();
+        updateAll();
+      });
+      row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateAll));
+      partsListEl.appendChild(row);
+    }
 
-                currentGameData = allGamesCatalog.find(g => String(g.id || g.title) === decodeURIComponent(gameId));
+    function escapeAttr(str = "") {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
 
-                if (currentGameData) {
-                    renderGameDetails(currentGameData);
-                    renderRecommendedGames(currentGameData, allGamesCatalog);
-                    loadSavedComments(gameId);
-                } else {
-                    document.getElementById('gameHeroContainer').innerHTML = `<p style="text-align:center; color:#e50914;">Game not found.</p>`;
-                }
-            } catch (err) {
-                console.error("Error loading game details:", err);
-            }
-        });
+    function splitList(raw) {
+      return String(raw || "")
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
 
-        function renderGameDetails(game) {
-            const container = document.getElementById('gameHeroContainer');
-            const gameImg = game.image || 'images/nfsmw-shot1.png';
-            
-            // Set dynamic cinematic background backdrop
-            const backdrop = document.getElementById('backdropImg');
-            if (backdrop) backdrop.src = gameImg;
+    function buildGameObject() {
+      const direct = Array.from(directListEl.querySelectorAll(".dynamic-row"))
+        .map((r) => ({
+          host: r.querySelector(".d-host").value.trim(),
+          url: r.querySelector(".d-url").value.trim(),
+          size: r.querySelector(".d-size").value.trim()
+        }))
+        .filter((x) => x.host || x.url || x.size);
 
-            const isPaid = game.price && game.price.toUpperCase() !== "FREE" && game.price.trim() !== "";
-            
-            let actionBtnHTML = '';
-            let gameParts = game.parts || game.downloadParts;
+      const mirrors = Array.from(mirrorsListEl.querySelectorAll(".dynamic-row"))
+        .map((r) => ({
+          host: r.querySelector(".m-host").value.trim(),
+          url: r.querySelector(".m-url").value.trim()
+        }))
+        .filter((x) => x.host || x.url);
 
-            if (isPaid) {
-                actionBtnHTML = `<button class="portal-btn" onclick="showPaymentOptionsModal(${JSON.stringify(game).replace(/"/g, '&quot;')})"><i class="fa-solid fa-cart-shopping"></i> Buy Now (${game.price})</button>`;
-            } else if (gameParts && gameParts.length > 0) {
-                actionBtnHTML = `<a href="download.html?id=${encodeURIComponent(game.id || game.title)}" class="portal-btn"><i class="fa-solid fa-download"></i> Download Parts</a>`;
-            } else {
-                actionBtnHTML = `<a href="${game.downloadUrl || '#'}" target="_blank" class="portal-btn"><i class="fa-solid fa-download"></i> Instant Download</a>`;
-            }
+      const parts = Array.from(partsListEl.querySelectorAll(".dynamic-row"))
+        .map((r) => ({
+          label: r.querySelector(".p-label").value.trim(),
+          url: r.querySelector(".p-url").value.trim()
+        }))
+        .filter((x) => x.label || x.url);
 
-            // Extract genres pills
-            let genresList = game.category ? game.category.split(/[\/,|]+/) : ['Action', 'PC Game'];
-            let genresHTML = genresList.map(g => `<span class="genre-pill">${g.trim()}</span>`).join('');
+      const installNotes = String(document.getElementById("installNotes").value || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
 
-            container.innerHTML = `
-                <div class="game-poster-box" onclick="openFullScreen('${gameImg}')">
-                    <img src="${gameImg}" alt="${game.title}" onerror="this.src='images/nfsmw-shot1.png';">
-                </div>
-                <div class="game-info-content">
-                    <span class="category-tag">${game.platform || "PC Game"}</span>
-                    <h1>${game.title}</h1>
+      return {
+        id: Number(document.getElementById("id").value) || 1,
+        title: document.getElementById("title").value.trim(),
+        version: document.getElementById("version").value.trim(),
+        size: document.getElementById("size").value.trim(),
+        developer: document.getElementById("developer").value.trim(),
+        releaseDate: document.getElementById("releaseDate").value.trim(),
+        updatedAt: document.getElementById("updatedAt").value.trim(),
+        platform: document.getElementById("platform").value,
+        category: document.getElementById("category").value.trim(),
+        price: document.getElementById("price").value.trim(),
+        badge: document.getElementById("badge").value.trim(),
+        image: document.getElementById("image").value.trim(),
+        screenshots: splitList(document.getElementById("screenshots").value),
+        description: document.getElementById("description").value.trim(),
+        requirements: {
+          os: document.getElementById("req_os").value.trim(),
+          cpu: document.getElementById("req_cpu").value.trim(),
+          ram: document.getElementById("req_ram").value.trim(),
+          gpu: document.getElementById("req_gpu").value.trim(),
+          storage: document.getElementById("req_storage").value.trim()
+        },
+        downloads: {
+          direct,
+          torrent: {
+            magnet: document.getElementById("torrent_magnet").value.trim(),
+            torrentFile: document.getElementById("torrent_file").value.trim(),
+            seeders: document.getElementById("torrent_seeders").value.trim()
+          },
+          mirrors,
+          parts
+        },
+        installNotes
+      };
+    }
 
-                    <div class="meta-badges-row">
-                        <span class="meta-badge highlight"><i class="fa-solid fa-shield-halved"></i> 100% Verified</span>
-                        <span class="meta-badge"><i class="fa-solid fa-hard-drive"></i> Size: ${game.size || 'Standard'}</span>
-                        <span class="meta-badge"><i class="fa-solid fa-calendar"></i> Released: 2026</span>
-                        <span class="meta-badge"><i class="fa-solid fa-tag"></i> ${game.price || 'FREE'}</span>
-                    </div>
+    function applyGameObject(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.id !== undefined) document.getElementById("id").value = data.id;
+      if (data.title !== undefined) document.getElementById("title").value = data.title;
+      if (data.version !== undefined) document.getElementById("version").value = data.version;
+      if (data.size !== undefined) document.getElementById("size").value = data.size;
+      if (data.developer !== undefined) document.getElementById("developer").value = data.developer;
+      if (data.releaseDate !== undefined) document.getElementById("releaseDate").value = data.releaseDate;
+      if (data.updatedAt !== undefined) document.getElementById("updatedAt").value = data.updatedAt;
+      if (data.platform !== undefined) document.getElementById("platform").value = data.platform;
+      if (data.category !== undefined) document.getElementById("category").value = data.category;
+      if (data.price !== undefined) document.getElementById("price").value = data.price;
+      if (data.badge !== undefined) document.getElementById("badge").value = data.badge;
+      if (data.image !== undefined) document.getElementById("image").value = data.image;
+      if (Array.isArray(data.screenshots)) {
+        document.getElementById("screenshots").value = data.screenshots.join("\n");
+      }
+      if (data.description !== undefined) document.getElementById("description").value = data.description;
 
-                    <div class="genres-pills-row">
-                        ${genresHTML}
-                    </div>
+      if (data.requirements) {
+        document.getElementById("req_os").value = data.requirements.os || "";
+        document.getElementById("req_cpu").value = data.requirements.cpu || "";
+        document.getElementById("req_ram").value = data.requirements.ram || "";
+        document.getElementById("req_gpu").value = data.requirements.gpu || "";
+        document.getElementById("req_storage").value = data.requirements.storage || "";
+      }
 
-                    <p class="game-synopsis">${game.description || 'No description provided for this title yet. Fully tested and verified for Tanzania gamers.'}</p>
+      directListEl.innerHTML = "";
+      mirrorsListEl.innerHTML = "";
+      partsListEl.innerHTML = "";
 
-                    <div class="action-buttons-row">
-                        ${actionBtnHTML}
-                        <a href="https://wa.me/255692752060?text=${encodeURIComponent('Hello SquadGames, I need help with ' + game.title)}" target="_blank" class="portal-btn secondary">
-                            <i class="fa-brands fa-whatsapp" style="color: #25d366; font-size: 1.1rem;"></i> Need Help?
-                        </a>
-                    </div>
-                </div>
-            `;
+      const dl = data.downloads || {};
+      (dl.direct || []).forEach((d) => createDirectRow(d.host, d.url, d.size));
+      if (dl.torrent) {
+        document.getElementById("torrent_magnet").value = dl.torrent.magnet || "";
+        document.getElementById("torrent_file").value = dl.torrent.torrentFile || "";
+        document.getElementById("torrent_seeders").value = dl.torrent.seeders || "";
+      }
+      (dl.mirrors || []).forEach((m) => createMirrorRow(m.host, m.url));
+      (dl.parts || []).forEach((p) => createPartRow(p.label, p.url));
 
-            // Display Info Grid (Requirements & Installation Guide)
-            document.getElementById('infoGridSection').style.display = 'grid';
-            if (game.size) {
-                document.getElementById('reqStorage').innerText = game.size + ' available space';
-            }
-            if (game.requirements) {
-                document.getElementById('reqCPU').innerText = game.requirements;
-            }
+      if (Array.isArray(data.installNotes)) {
+        document.getElementById("installNotes").value = data.installNotes.join("\n");
+      }
 
-            // Render Screenshots Gallery if available in game data
-            if (game.screenshots && game.screenshots.length > 0) {
-                document.getElementById('screenshotsGalleryBox').style.display = 'block';
-                const galleryContainer = document.getElementById('screenshotsGridContainer');
-                galleryContainer.innerHTML = game.screenshots.map(imgUrl => `
-                    <div class="screenshot-thumb" onclick="openFullScreen('${imgUrl}')">
-                        <img src="${imgUrl}" alt="Game Screenshot" loading="lazy" onerror="this.style.display='none';">
-                    </div>
-                `).join('');
-            }
-        }
+      updateAll();
+    }
 
-        // Automatically scans and recommends similar games based on category matching
-        function renderRecommendedGames(currentGame, allGames) {
-            const currentCat = (currentGame.category || "").toLowerCase();
-            const similar = allGames.filter(g => {
-                if (String(g.id) === String(currentGame.id)) return false;
-                const gCat = (g.category || "").toLowerCase();
-                return gCat.includes(currentCat) || currentCat.includes(gCat);
-            }).slice(0, 4);
+    function updatePreview(game) {
+      document.getElementById("prevTitle").textContent = game.title || "Untitled Game";
+      document.getElementById("prevBadge").textContent = game.badge || "GAME";
+      document.getElementById("prevVersion").textContent = game.version || "Version N/A";
+      document.getElementById("prevDev").textContent = game.developer || "Developer N/A";
+      document.getElementById("prevPlatform").textContent = game.platform || "PC";
+      document.getElementById("prevPrice").textContent = game.price || "Free";
+      document.getElementById("prevSize").textContent = game.size || "Size N/A";
+      document.getElementById("prevCategory").textContent = game.category || "General";
+      document.getElementById("prevDesc").textContent = game.description || "";
 
-            if (similar.length > 0) {
-                document.getElementById('recommendedSection').style.display = 'block';
-                const grid = document.getElementById('recommendedGrid');
-                grid.innerHTML = similar.map(game => `
-                    <div class="game-card" onclick="window.location.href='details.html?id=${encodeURIComponent(game.id || game.title)}'" style="cursor: pointer; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden;">
-                        <div class="game-img-wrapper" style="height: 130px;">
-                            <img src="${game.image || 'images/nfsmw-shot1.png'}" alt="${game.title}" class="game-img" style="width:100%; height:100%; object-fit:cover;">
-                        </div>
-                        <div class="game-details" style="padding: 12px;">
-                            <h3 style="font-size: 0.85rem !important; margin: 0 0 4px 0; color:#fff; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">${game.title}</h3>
-                            <span class="price" style="font-size: 0.8rem !important; color:#22c55e; font-weight:bold;">${game.price || 'FREE'}</span>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        }
+      const coverEl = document.getElementById("prevCover");
+      if (game.image) {
+        coverEl.src = game.image;
+      }
 
-        // Comment section handling
-        function loadSavedComments(gameId) {
-            const container = document.getElementById('commentsListContainer');
-            const saved = JSON.parse(localStorage.getItem('comments_' + gameId) || '[]');
-            
-            if (saved.length === 0) {
-                container.innerHTML = `<p style="color: #64748b; font-size: 0.85rem; font-style: italic;">Hakuna maoni bado. Kuwa wa kwanza kuweka maoni yako!</p>`;
-                return;
-            }
+      const linksContainer = document.getElementById("prevLinks");
+      linksContainer.innerHTML = "";
 
-            container.innerHTML = saved.map(c => `
-                <div class="comment-item">
-                    <div class="comment-author"><i class="fa-solid fa-user-circle"></i> ${escapeHtml(c.author)}</div>
-                    <div class="comment-text">${escapeHtml(c.text)}</div>
-                </div>
-            `).join('');
-        }
+      (game.downloads.direct || []).forEach((d) => {
+        const a = document.createElement("a");
+        a.className = "link-pill direct";
+        a.href = d.url || "#";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `Direct: ${d.host || "Link"}${d.size ? ` (${d.size})` : ""}`;
+        linksContainer.appendChild(a);
+      });
 
-        function postComment() {
-            const authorInput = document.getElementById('commentAuthorInput');
-            const textInput = document.getElementById('commentTextInput');
-            const gameId = new URLSearchParams(window.location.search).get('id');
+      if (game.downloads.torrent && game.downloads.torrent.magnet) {
+        const t = document.createElement("a");
+        t.className = "link-pill torrent";
+        t.href = game.downloads.torrent.magnet;
+        t.textContent = `Torrent Magnet (${game.downloads.torrent.seeders || "P2P"})`;
+        linksContainer.appendChild(t);
+      }
 
-            const author = authorInput.value.trim() || "Mchezaji Anonymous";
-            const text = textInput.value.trim();
+      (game.downloads.mirrors || []).forEach((m) => {
+        const span = document.createElement("span");
+        span.className = "link-pill";
+        span.textContent = `Mirror: ${m.host || "Host"}`;
+        linksContainer.appendChild(span);
+      });
 
-            if (!text) {
-                alert("Tafadhali andika maoni kabla ya kutuma.");
-                return;
-            }
+      (game.downloads.parts || []).forEach((p) => {
+        const span = document.createElement("span");
+        span.className = "link-pill";
+        span.textContent = p.label || "Part";
+        linksContainer.appendChild(span);
+      });
+    }
 
-            const key = 'comments_' + gameId;
-            const saved = JSON.parse(localStorage.getItem(key) || '[]');
-            saved.unshift({ author, text });
-            localStorage.setItem(key, JSON.stringify(saved));
+    function updateAll() {
+      const currentGame = buildGameObject();
+      updatePreview(currentGame);
+      document.getElementById("listCount").textContent = String(gamesCollection.length);
 
-            authorInput.value = '';
-            textInput.value = '';
-            loadSavedComments(gameId);
-        }
+      const payload = outputArrayMode ? gamesCollection : currentGame;
+      jsonOutputEl.textContent = JSON.stringify(payload, null, 2);
+      document.getElementById("toggleModeBtn").textContent = outputArrayMode
+        ? "Mode: Array (games.json)"
+        : "Mode: Single Object";
+    }
 
-        function openFullScreen(imgSrc) {
-            const fullModal = document.getElementById("fullscreen-overlay");
-            const fullImg = document.getElementById("fullscreen-img");
-            if (fullImg) fullImg.src = imgSrc;
-            if (fullModal) fullModal.style.display = 'flex';
-        }
+    function loadSample() {
+      applyGameObject({
+        id: 1,
+        title: "Grand Theft Auto V",
+        version: "v1.0.3411 / Build 16667891",
+        size: "112 GB",
+        developer: "Rockstar North",
+        releaseDate: "2015-04-14",
+        updatedAt: "2026-11-10",
+        platform: "PC",
+        category: "Action, Open World",
+        price: "Free",
+        badge: "UPDATED",
+        image: "https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png",
+        screenshots: ["https://example.com/screen1.jpg", "https://example.com/screen2.jpg"],
+        description: "Open-world action-adventure game set in Los Santos and Blaine County.",
+        requirements: {
+          os: "Windows 10/11 (64-bit)",
+          cpu: "Intel Core i5 3470 @ 3.2GHz",
+          ram: "8 GB",
+          gpu: "NVIDIA GTX 660 2GB",
+          storage: "115 GB"
+        },
+        downloads: {
+          direct: [
+            { host: "Buzzheavier (Fast Direct)", url: "https://example.com/direct1", size: "112 GB" },
+            { host: "DataNodes (Direct)", url: "https://example.com/direct2", size: "112 GB" }
+          ],
+          torrent: {
+            magnet: "magnet:?xt=urn:btih:...",
+            torrentFile: "https://example.com/gtav.torrent",
+            seeders: "High Speed"
+          },
+          mirrors: [
+            { host: "Gofile", url: "https://example.com/gofile" },
+            { host: "Pixeldrain", url: "https://example.com/pixeldrain" },
+            { host: "1Fichier", url: "https://example.com/1fichier" }
+          ],
+          parts: [
+            { label: "Part 1 (MediaFire)", url: "https://example.com/part1" },
+            { label: "Part 2 (MediaFire)", url: "https://example.com/part2" }
+          ]
+        },
+        installNotes: [
+          "Extract Part 1 using WinRAR or 7-Zip (all parts must be in the same folder).",
+          "Run setup.exe as Administrator and wait for installation to finish.",
+          "Launch the game from the desktop shortcut as Administrator."
+        ]
+      });
+    }
 
-        function closeFullScreen() {
-            const fullModal = document.getElementById("fullscreen-overlay");
-            if (fullModal) fullModal.style.display = 'none';
-        }
+    // Basic local fallback parser when no API key is entered
+    function localParseText(rawText, currentObj) {
+      const out = JSON.parse(JSON.stringify(currentObj));
+      const magnetMatch = rawText.match(/magnet:\?[^\s"'<>]+/i);
+      if (magnetMatch) out.downloads.torrent.magnet = magnetMatch[0];
 
-        function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-    </script>
+      const urls = rawText.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+      const torrentUrl = urls.find((u) => /\.torrent($|\?)/i.test(u));
+      if (torrentUrl) out.downloads.torrent.torrentFile = torrentUrl;
+
+      const sizeMatch = rawText.match(/\b\d+(?:\.\d+)?\s?(?:GB|MB|TB)\b/i);
+      if (sizeMatch) out.size = sizeMatch[0].toUpperCase();
+
+      const verMatch = rawText.match(/\b(v\d+(?:\.\d+)+(?:\s*\/\s*Build\s*\d+)?)/i);
+      if (verMatch) out.version = verMatch[0];
+
+      const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
+      if (lines.length && lines[0].length < 90 && !lines[0].startsWith("http")) {
+        out.title = lines[0];
+      }
+      if (rawText.trim()) {
+        out.description = rawText.trim().slice(0, 400);
+      }
+      return out;
+    }
+
+    document.getElementById("aiFillBtn").addEventListener("click", async () => {
+      const apiKey = document.getElementById("aiApiKey").value.trim();
+      const rawText = document.getElementById("aiRawInput").value.trim();
+      const sourceUrl = document.getElementById("aiSourceUrl").value.trim();
+
+      if (!rawText && !sourceUrl) {
+        aiStatusEl.textContent = "Paste some game text or notes first.";
+        return;
+      }
+
+      const currentObj = buildGameObject();
+
+      if (!apiKey) {
+        const parsed = localParseText(`${sourceUrl}\n${rawText}`, currentObj);
+        applyGameObject(parsed);
+        aiStatusEl.textContent = "Filled using built-in text parser (no API key used).";
+        return;
+      }
+
+      aiStatusEl.textContent = "Asking Gemini AI to structure fields...";
+      try {
+        const prompt = `Extract game catalog data from the text below and return ONLY valid JSON matching this exact structure (keep existing values if unknown):\n${JSON.stringify(currentObj)}\n\nSource URL: ${sourceUrl}\nRaw Text:\n${rawText}`;
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          }
+        );
+
+        const data = await res.json();
+        const textOut = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!textOut) throw new Error("Empty response from Gemini API");
+
+        const parsedJson = JSON.parse(textOut);
+        applyGameObject(parsedJson);
+        aiStatusEl.textContent = "AI auto-fill complete! Review and adjust any fields.";
+      } catch (err) {
+        const fallback = localParseText(`${sourceUrl}\n${rawText}`, currentObj);
+        applyGameObject(fallback);
+        aiStatusEl.textContent = `AI request failed (${err.message}). Applied local text parser instead.`;
+      }
+    });
+
+    document.querySelectorAll("#gameForm input, #gameForm select, #gameForm textarea").forEach((el) => {
+      el.addEventListener("input", updateAll);
+      el.addEventListener("change", updateAll);
+    });
+
+    document.getElementById("addDirectBtn").addEventListener("click", () => createDirectRow());
+    document.getElementById("addMirrorBtn").addEventListener("click", () => createMirrorRow());
+    document.getElementById("addPartBtn").addEventListener("click", () => createPartRow());
+    document.getElementById("loadSampleBtn").addEventListener("click", loadSample);
+
+    document.getElementById("clearFormBtn").addEventListener("click", () => {
+      document.getElementById("gameForm").reset();
+      directListEl.innerHTML = "";
+      mirrorsListEl.innerHTML = "";
+      partsListEl.innerHTML = "";
+      updateAll();
+    });
+
+    document.getElementById("addToListBtn").addEventListener("click", () => {
+      const game = buildGameObject();
+      if (!game.title) {
+        jsonStatusEl.textContent = "Enter a game title before adding to the list.";
+        return;
+      }
+      const idx = gamesCollection.findIndex((g) => Number(g.id) === Number(game.id));
+      if (idx >= 0) {
+        gamesCollection[idx] = game;
+        jsonStatusEl.textContent = `Updated game ID #${game.id} in games.json list.`;
+      } else {
+        gamesCollection.push(game);
+        jsonStatusEl.textContent = `Added "${game.title}" to games.json list.`;
+      }
+      outputArrayMode = true;
+      updateAll();
+    });
+
+    document.getElementById("toggleModeBtn").addEventListener("click", () => {
+      outputArrayMode = !outputArrayMode;
+      updateAll();
+    });
+
+    document.getElementById("clearListBtn").addEventListener("click", () => {
+      gamesCollection = [];
+      outputArrayMode = false;
+      jsonStatusEl.textContent = "Cleared saved games list.";
+      updateAll();
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(jsonOutputEl.textContent);
+        jsonStatusEl.textContent = "Copied JSON to clipboard!";
+      } catch {
+        jsonStatusEl.textContent = "Select and copy from the JSON box manually.";
+      }
+    });
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([jsonOutputEl.textContent], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = outputArrayMode ? "games.json" : `game-${buildGameObject().id || "entry"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      jsonStatusEl.textContent = `Downloaded ${a.download}`;
+    });
+
+    // Initialize with sample data
+    loadSample();
+  </script>
 </body>
 </html>
