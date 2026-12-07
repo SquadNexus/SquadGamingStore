@@ -15,7 +15,6 @@
       --cyan: #00e5ff;
       --emerald: #10b981;
       --violet: #a855f7;
-      --amber: #f59e0b;
       --danger: #ef4444;
       --radius: 12px;
     }
@@ -115,12 +114,6 @@
       color: #fff;
     }
 
-    .card-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -179,6 +172,27 @@
       resize: vertical;
     }
 
+    .shot-slot {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .shot-thumb {
+      width: 76px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #0b101b;
+      border: 1px solid var(--border);
+    }
+
     .dynamic-row {
       display: grid;
       grid-template-columns: 1fr 1.4fr auto;
@@ -187,13 +201,8 @@
       align-items: center;
     }
 
-    .dynamic-row.with-size {
-      grid-template-columns: 1fr 1.3fr 0.7fr auto;
-    }
-
     @media (max-width: 640px) {
-      .dynamic-row,
-      .dynamic-row.with-size {
+      .dynamic-row {
         grid-template-columns: 1fr;
       }
     }
@@ -227,11 +236,6 @@
       color: #041810;
     }
 
-    .btn-violet {
-      background: var(--violet);
-      color: #fff;
-    }
-
     .btn-ghost {
       background: var(--panel-2);
       color: var(--text);
@@ -247,11 +251,6 @@
     .btn-sm {
       padding: 6px 10px;
       font-size: 0.78rem;
-    }
-
-    .ai-box {
-      border: 1px dashed rgba(168, 85, 247, 0.55);
-      background: linear-gradient(180deg, rgba(168, 85, 247, 0.08), rgba(0, 229, 255, 0.03));
     }
 
     .preview-banner {
@@ -303,11 +302,27 @@
       background: rgba(16, 185, 129, 0.1);
     }
 
+    .preview-shots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preview-shot-img {
+      width: 100%;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
     .link-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .link-pill {
@@ -315,7 +330,7 @@
       padding: 6px 10px;
       border-radius: 7px;
       text-decoration: none;
-      background: var(--panel);
+      background: var(--panel-2);
       border: 1px solid var(--border);
       color: var(--text);
     }
@@ -379,41 +394,12 @@
       </div>
     </header>
 
-    <!-- Optional AI Assistant Panel -->
-    <section class="card ai-box">
-      <div class="card-title">
-        <span>Optional AI Auto-Fill Assistant (Paste Source Text / Page Notes)</span>
-        <span class="badge-pill">OPTIONAL</span>
-      </div>
-      <p class="card-sub">
-        Paste text copied from a game page, repack notes, or rough details below. Add a Gemini API key to use AI structuring, or leave the key empty to run a quick built-in text parser.
-      </p>
-      <div class="form-grid">
-        <div class="field">
-          <label for="aiApiKey">Gemini API Key (Optional — stored only in your browser)</label>
-          <input type="password" id="aiApiKey" placeholder="AIza..." autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="aiSourceUrl">Source Page URL (Optional reference note)</label>
-          <input type="url" id="aiSourceUrl" placeholder="https://ankergames.net/..." />
-        </div>
-      </div>
-      <div class="field">
-        <label for="aiRawInput">Paste Game Description, Specs, Version, Size, or Links</label>
-        <textarea id="aiRawInput" placeholder="Example: Grand Theft Auto V v1.0.3411, Size 112 GB, Developer Rockstar North, OS Windows 10/11, RAM 8 GB, Direct link https://... Magnet magnet:?xt=urn:btih:..."></textarea>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <button type="button" class="btn-violet" id="aiFillBtn">Auto-Fill Form from Text</button>
-        <span class="status-msg" id="aiStatus"></span>
-      </div>
-    </section>
-
     <div class="grid-main">
       <!-- Left Column: Input Form -->
       <div>
         <form id="gameForm" autocomplete="off">
           <div class="card">
-            <div class="card-title">1. Core Game Metadata</div>
+            <div class="card-title">1. Core Game Metadata & Media</div>
             <div class="form-grid-3">
               <div class="field">
                 <label for="id">ID</label>
@@ -476,12 +462,23 @@
 
             <div class="field">
               <label for="image">Cover Image URL</label>
-              <input type="url" id="image" value="https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png" />
+              <input type="url" id="image" value="https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png" placeholder="Paste cover image link address..." />
             </div>
 
             <div class="field">
-              <label for="screenshots">Screenshots URLs (one per line or comma-separated)</label>
-              <textarea id="screenshots" placeholder="https://example.com/screen1.jpg&#10;https://example.com/screen2.jpg"></textarea>
+              <label>Screenshots Image Addresses (3 Tabs — paste image link addresses)</label>
+              <div class="shot-slot">
+                <img id="shotThumb1" class="shot-thumb" src="" alt="Shot 1" />
+                <input type="url" id="shot1" placeholder="Screenshot 1 image link address..." />
+              </div>
+              <div class="shot-slot">
+                <img id="shotThumb2" class="shot-thumb" src="" alt="Shot 2" />
+                <input type="url" id="shot2" placeholder="Screenshot 2 image link address..." />
+              </div>
+              <div class="shot-slot">
+                <img id="shotThumb3" class="shot-thumb" src="" alt="Shot 3" />
+                <input type="url" id="shot3" placeholder="Screenshot 3 image link address..." />
+              </div>
             </div>
 
             <div class="field">
@@ -517,34 +514,30 @@
           </div>
 
           <div class="card">
-            <div class="card-title">
-              <span>3. Direct Download Links</span>
-              <button type="button" class="btn-ghost btn-sm" id="addDirectBtn">+ Add Direct Link</button>
-            </div>
-            <div id="directLinksList"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">4. Torrent / Magnet Download</div>
-            <div class="field">
-              <label for="torrent_magnet">Magnet Link</label>
-              <input type="text" id="torrent_magnet" value="magnet:?xt=urn:btih:EXAMPLE_HASH_HERE" />
-            </div>
+            <div class="card-title">3. Direct Download Link (Single Link)</div>
             <div class="form-grid">
               <div class="field">
-                <label for="torrent_file">.Torrent File URL</label>
-                <input type="url" id="torrent_file" placeholder="https://.../game.torrent" />
+                <label for="direct_host">Host Name</label>
+                <input type="text" id="direct_host" value="Direct Download" placeholder="e.g. Direct Link / Buzzheavier" />
               </div>
               <div class="field">
-                <label for="torrent_seeders">Seeders / Speed Status</label>
-                <input type="text" id="torrent_seeders" value="High Speed" />
+                <label for="direct_url">Direct Download URL</label>
+                <input type="url" id="direct_url" placeholder="https://..." />
               </div>
             </div>
           </div>
 
           <div class="card">
+            <div class="card-title">4. Torrent Download Link (Single Link)</div>
+            <div class="field">
+              <label for="torrent_magnet">Torrent / Magnet Link</label>
+              <input type="text" id="torrent_magnet" value="magnet:?xt=urn:btih:..." placeholder="magnet:?xt=urn:btih:... or https://.../file.torrent" />
+            </div>
+          </div>
+
+          <div class="card">
             <div class="card-title">
-              <span>5. Cloud Mirrors</span>
+              <span>5. Cloud Mirrors (Optional)</span>
               <button type="button" class="btn-ghost btn-sm" id="addMirrorBtn">+ Add Mirror</button>
             </div>
             <div id="mirrorsList"></div>
@@ -552,7 +545,7 @@
 
           <div class="card">
             <div class="card-title">
-              <span>6. Multi-Part Links</span>
+              <span>6. Multi-Part Links (Optional)</span>
               <button type="button" class="btn-ghost btn-sm" id="addPartBtn">+ Add Part</button>
             </div>
             <div id="partsList"></div>
@@ -594,6 +587,13 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
             </div>
           </div>
 
+          <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Screenshots Preview (3):</div>
+          <div class="preview-shots">
+            <img id="prevShot1" class="preview-shot-img" src="" alt="Preview screenshot 1" />
+            <img id="prevShot2" class="preview-shot-img" src="" alt="Preview screenshot 2" />
+            <img id="prevShot3" class="preview-shot-img" src="" alt="Preview screenshot 3" />
+          </div>
+
           <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">Download Sources Preview:</div>
           <div class="link-pills" id="prevLinks"></div>
         </div>
@@ -623,31 +623,16 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
   </div>
 
   <script>
-    const directListEl = document.getElementById("directLinksList");
     const mirrorsListEl = document.getElementById("mirrorsList");
     const partsListEl = document.getElementById("partsList");
     const jsonOutputEl = document.getElementById("jsonOutput");
     const jsonStatusEl = document.getElementById("jsonStatus");
-    const aiStatusEl = document.getElementById("aiStatus");
 
     let gamesCollection = [];
-    let outputArrayMode = false; // false = single object, true = gamesCollection array
+    let outputArrayMode = false;
 
-    function createDirectRow(host = "", url = "", size = "") {
-      const row = document.createElement("div");
-      row.className = "dynamic-row with-size";
-      row.innerHTML = `
-        <input type="text" class="d-host" placeholder="Host (e.g. Buzzheavier)" value="${escapeAttr(host)}" />
-        <input type="url" class="d-url" placeholder="https://direct-link..." value="${escapeAttr(url)}" />
-        <input type="text" class="d-size" placeholder="Size (e.g. 112 GB)" value="${escapeAttr(size)}" />
-        <button type="button" class="btn-danger btn-sm remove-row" title="Remove">✕</button>
-      `;
-      row.querySelector(".remove-row").addEventListener("click", () => {
-        row.remove();
-        updateAll();
-      });
-      row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateAll));
-      directListEl.appendChild(row);
+    function escapeAttr(str = "") {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     }
 
     function createMirrorRow(host = "", url = "") {
@@ -682,25 +667,23 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
       partsListEl.appendChild(row);
     }
 
-    function escapeAttr(str = "") {
-      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    }
-
-    function splitList(raw) {
-      return String(raw || "")
-        .split(/[\n,]+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
+    function getScreenshotUrls() {
+      return [
+        document.getElementById("shot1").value.trim(),
+        document.getElementById("shot2").value.trim(),
+        document.getElementById("shot3").value.trim()
+      ].filter(Boolean);
     }
 
     function buildGameObject() {
-      const direct = Array.from(directListEl.querySelectorAll(".dynamic-row"))
-        .map((r) => ({
-          host: r.querySelector(".d-host").value.trim(),
-          url: r.querySelector(".d-url").value.trim(),
-          size: r.querySelector(".d-size").value.trim()
-        }))
-        .filter((x) => x.host || x.url || x.size);
+      const sizeVal = document.getElementById("size").value.trim();
+      const directHost = document.getElementById("direct_host").value.trim() || "Direct Download";
+      const directUrl = document.getElementById("direct_url").value.trim();
+      const torrentMagnet = document.getElementById("torrent_magnet").value.trim();
+
+      const direct = directUrl
+        ? [{ host: directHost, url: directUrl, size: sizeVal }]
+        : [];
 
       const mirrors = Array.from(mirrorsListEl.querySelectorAll(".dynamic-row"))
         .map((r) => ({
@@ -725,7 +708,7 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
         id: Number(document.getElementById("id").value) || 1,
         title: document.getElementById("title").value.trim(),
         version: document.getElementById("version").value.trim(),
-        size: document.getElementById("size").value.trim(),
+        size: sizeVal,
         developer: document.getElementById("developer").value.trim(),
         releaseDate: document.getElementById("releaseDate").value.trim(),
         updatedAt: document.getElementById("updatedAt").value.trim(),
@@ -734,7 +717,7 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
         price: document.getElementById("price").value.trim(),
         badge: document.getElementById("badge").value.trim(),
         image: document.getElementById("image").value.trim(),
-        screenshots: splitList(document.getElementById("screenshots").value),
+        screenshots: getScreenshotUrls(),
         description: document.getElementById("description").value.trim(),
         requirements: {
           os: document.getElementById("req_os").value.trim(),
@@ -746,15 +729,23 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
         downloads: {
           direct,
           torrent: {
-            magnet: document.getElementById("torrent_magnet").value.trim(),
-            torrentFile: document.getElementById("torrent_file").value.trim(),
-            seeders: document.getElementById("torrent_seeders").value.trim()
+            magnet: torrentMagnet
           },
           mirrors,
           parts
         },
         installNotes
       };
+    }
+
+    function setImagePreview(imgEl, url) {
+      if (url) {
+        imgEl.src = url;
+        imgEl.style.opacity = "1";
+      } else {
+        imgEl.removeAttribute("src");
+        imgEl.style.opacity = "0.35";
+      }
     }
 
     function applyGameObject(data) {
@@ -771,9 +762,12 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
       if (data.price !== undefined) document.getElementById("price").value = data.price;
       if (data.badge !== undefined) document.getElementById("badge").value = data.badge;
       if (data.image !== undefined) document.getElementById("image").value = data.image;
-      if (Array.isArray(data.screenshots)) {
-        document.getElementById("screenshots").value = data.screenshots.join("\n");
-      }
+
+      const shots = Array.isArray(data.screenshots) ? data.screenshots : [];
+      document.getElementById("shot1").value = shots[0] || "";
+      document.getElementById("shot2").value = shots[1] || "";
+      document.getElementById("shot3").value = shots[2] || "";
+
       if (data.description !== undefined) document.getElementById("description").value = data.description;
 
       if (data.requirements) {
@@ -784,17 +778,16 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
         document.getElementById("req_storage").value = data.requirements.storage || "";
       }
 
-      directListEl.innerHTML = "";
       mirrorsListEl.innerHTML = "";
       partsListEl.innerHTML = "";
 
       const dl = data.downloads || {};
-      (dl.direct || []).forEach((d) => createDirectRow(d.host, d.url, d.size));
-      if (dl.torrent) {
-        document.getElementById("torrent_magnet").value = dl.torrent.magnet || "";
-        document.getElementById("torrent_file").value = dl.torrent.torrentFile || "";
-        document.getElementById("torrent_seeders").value = dl.torrent.seeders || "";
-      }
+      const firstDirect = Array.isArray(dl.direct) && dl.direct[0] ? dl.direct[0] : {};
+      document.getElementById("direct_host").value = firstDirect.host || "Direct Download";
+      document.getElementById("direct_url").value = firstDirect.url || "";
+
+      document.getElementById("torrent_magnet").value = (dl.torrent && dl.torrent.magnet) || "";
+
       (dl.mirrors || []).forEach((m) => createMirrorRow(m.host, m.url));
       (dl.parts || []).forEach((p) => createPartRow(p.label, p.url));
 
@@ -816,29 +809,39 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
       document.getElementById("prevCategory").textContent = game.category || "General";
       document.getElementById("prevDesc").textContent = game.description || "";
 
-      const coverEl = document.getElementById("prevCover");
-      if (game.image) {
-        coverEl.src = game.image;
-      }
+      setImagePreview(document.getElementById("prevCover"), game.image);
+
+      const s1 = document.getElementById("shot1").value.trim();
+      const s2 = document.getElementById("shot2").value.trim();
+      const s3 = document.getElementById("shot3").value.trim();
+
+      setImagePreview(document.getElementById("shotThumb1"), s1);
+      setImagePreview(document.getElementById("shotThumb2"), s2);
+      setImagePreview(document.getElementById("shotThumb3"), s3);
+
+      setImagePreview(document.getElementById("prevShot1"), s1);
+      setImagePreview(document.getElementById("prevShot2"), s2);
+      setImagePreview(document.getElementById("prevShot3"), s3);
 
       const linksContainer = document.getElementById("prevLinks");
       linksContainer.innerHTML = "";
 
-      (game.downloads.direct || []).forEach((d) => {
+      if (game.downloads.direct && game.downloads.direct[0] && game.downloads.direct[0].url) {
+        const d = game.downloads.direct[0];
         const a = document.createElement("a");
         a.className = "link-pill direct";
-        a.href = d.url || "#";
+        a.href = d.url;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.textContent = `Direct: ${d.host || "Link"}${d.size ? ` (${d.size})` : ""}`;
+        a.textContent = `Direct: ${d.host || "Download"}${d.size ? ` (${d.size})` : ""}`;
         linksContainer.appendChild(a);
-      });
+      }
 
       if (game.downloads.torrent && game.downloads.torrent.magnet) {
         const t = document.createElement("a");
         t.className = "link-pill torrent";
         t.href = game.downloads.torrent.magnet;
-        t.textContent = `Torrent Magnet (${game.downloads.torrent.seeders || "P2P"})`;
+        t.textContent = "Torrent / Magnet Link";
         linksContainer.appendChild(t);
       }
 
@@ -883,7 +886,7 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
         price: "Free",
         badge: "UPDATED",
         image: "https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png",
-        screenshots: ["https://example.com/screen1.jpg", "https://example.com/screen2.jpg"],
+        screenshots: ["", "", ""],
         description: "Open-world action-adventure game set in Los Santos and Blaine County.",
         requirements: {
           os: "Windows 10/11 (64-bit)",
@@ -894,23 +897,13 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
         },
         downloads: {
           direct: [
-            { host: "Buzzheavier (Fast Direct)", url: "https://example.com/direct1", size: "112 GB" },
-            { host: "DataNodes (Direct)", url: "https://example.com/direct2", size: "112 GB" }
+            { host: "Direct Download", url: "https://example.com/direct", size: "112 GB" }
           ],
           torrent: {
-            magnet: "magnet:?xt=urn:btih:...",
-            torrentFile: "https://example.com/gtav.torrent",
-            seeders: "High Speed"
+            magnet: "magnet:?xt=urn:btih:..."
           },
-          mirrors: [
-            { host: "Gofile", url: "https://example.com/gofile" },
-            { host: "Pixeldrain", url: "https://example.com/pixeldrain" },
-            { host: "1Fichier", url: "https://example.com/1fichier" }
-          ],
-          parts: [
-            { label: "Part 1 (MediaFire)", url: "https://example.com/part1" },
-            { label: "Part 2 (MediaFire)", url: "https://example.com/part2" }
-          ]
+          mirrors: [],
+          parts: []
         },
         installNotes: [
           "Extract Part 1 using WinRAR or 7-Zip (all parts must be in the same folder).",
@@ -920,94 +913,17 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
       });
     }
 
-    // Basic local fallback parser when no API key is entered
-    function localParseText(rawText, currentObj) {
-      const out = JSON.parse(JSON.stringify(currentObj));
-      const magnetMatch = rawText.match(/magnet:\?[^\s"'<>]+/i);
-      if (magnetMatch) out.downloads.torrent.magnet = magnetMatch[0];
-
-      const urls = rawText.match(/https?:\/\/[^\s"'<>]+/gi) || [];
-      const torrentUrl = urls.find((u) => /\.torrent($|\?)/i.test(u));
-      if (torrentUrl) out.downloads.torrent.torrentFile = torrentUrl;
-
-      const sizeMatch = rawText.match(/\b\d+(?:\.\d+)?\s?(?:GB|MB|TB)\b/i);
-      if (sizeMatch) out.size = sizeMatch[0].toUpperCase();
-
-      const verMatch = rawText.match(/\b(v\d+(?:\.\d+)+(?:\s*\/\s*Build\s*\d+)?)/i);
-      if (verMatch) out.version = verMatch[0];
-
-      const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
-      if (lines.length && lines[0].length < 90 && !lines[0].startsWith("http")) {
-        out.title = lines[0];
-      }
-      if (rawText.trim()) {
-        out.description = rawText.trim().slice(0, 400);
-      }
-      return out;
-    }
-
-    document.getElementById("aiFillBtn").addEventListener("click", async () => {
-      const apiKey = document.getElementById("aiApiKey").value.trim();
-      const rawText = document.getElementById("aiRawInput").value.trim();
-      const sourceUrl = document.getElementById("aiSourceUrl").value.trim();
-
-      if (!rawText && !sourceUrl) {
-        aiStatusEl.textContent = "Paste some game text or notes first.";
-        return;
-      }
-
-      const currentObj = buildGameObject();
-
-      if (!apiKey) {
-        const parsed = localParseText(`${sourceUrl}\n${rawText}`, currentObj);
-        applyGameObject(parsed);
-        aiStatusEl.textContent = "Filled using built-in text parser (no API key used).";
-        return;
-      }
-
-      aiStatusEl.textContent = "Asking Gemini AI to structure fields...";
-      try {
-        const prompt = `Extract game catalog data from the text below and return ONLY valid JSON matching this exact structure (keep existing values if unknown):\n${JSON.stringify(currentObj)}\n\nSource URL: ${sourceUrl}\nRaw Text:\n${rawText}`;
-
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          }
-        );
-
-        const data = await res.json();
-        const textOut = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!textOut) throw new Error("Empty response from Gemini API");
-
-        const parsedJson = JSON.parse(textOut);
-        applyGameObject(parsedJson);
-        aiStatusEl.textContent = "AI auto-fill complete! Review and adjust any fields.";
-      } catch (err) {
-        const fallback = localParseText(`${sourceUrl}\n${rawText}`, currentObj);
-        applyGameObject(fallback);
-        aiStatusEl.textContent = `AI request failed (${err.message}). Applied local text parser instead.`;
-      }
-    });
-
     document.querySelectorAll("#gameForm input, #gameForm select, #gameForm textarea").forEach((el) => {
       el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
     });
 
-    document.getElementById("addDirectBtn").addEventListener("click", () => createDirectRow());
     document.getElementById("addMirrorBtn").addEventListener("click", () => createMirrorRow());
     document.getElementById("addPartBtn").addEventListener("click", () => createPartRow());
     document.getElementById("loadSampleBtn").addEventListener("click", loadSample);
 
     document.getElementById("clearFormBtn").addEventListener("click", () => {
       document.getElementById("gameForm").reset();
-      directListEl.innerHTML = "";
       mirrorsListEl.innerHTML = "";
       partsListEl.innerHTML = "";
       updateAll();
@@ -1063,7 +979,6 @@ Launch the game from the desktop shortcut as Administrator.</textarea>
       jsonStatusEl.textContent = `Downloaded ${a.download}`;
     });
 
-    // Initialize with sample data
     loadSample();
   </script>
 </body>
