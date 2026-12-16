@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Squad Games Store TZ - Duka Bora la Games Tanzania</title>
+    <title>Squad GameZ | Game Store</title>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: Permanent Marker & Montserrat -->
@@ -295,7 +295,7 @@
         <details class="ank-menu">
             <summary aria-label="Open navigation"><i class="fa-solid fa-bars"></i></summary>
             <div class="ank-menu-panel">
-                <a href="index.html#games-grid-section">All Games</a><a href="index.html#trending-games">Trending</a>
+                <a href="index.html#games-grid-section">All Games</a><a href="index.html#trending-games">Featured</a>
                 <a href="index.html#latest-games">Latest Games</a><a href="index.html?category=pc">PC Games</a>
                 <a href="index.html?category=mobile">Mobile Games</a><a href="download.html">Downloads</a>
             </div>
@@ -304,7 +304,7 @@
     </div>
     <nav class="gamingtz-nav-links ank-main-nav">
         <a href="index.html#games-grid-section" class="gamingtz-nav-item">All Games</a>
-        <a href="index.html#trending-games" class="gamingtz-nav-item">Trending</a>
+        <a href="index.html#trending-games" class="gamingtz-nav-item">Featured</a>
         <a href="index.html#latest-games" class="gamingtz-nav-item">Latest</a>
         <a href="index.html?category=pc" class="gamingtz-nav-item">PC</a>
         <a href="index.html?category=mobile" class="gamingtz-nav-item">Mobile</a>
@@ -319,18 +319,10 @@
     <!-- Main Full-Width Container -->
     <div class="main-full-container">
 
-        <!-- 2. Trust Bar -->
-        <div class="trust-bar" style="margin-bottom: 30px;">
-            <div class="trust-item"><i class="fa-solid fa-mobile-screen-button" style="color: #22c55e;"></i> <b>M-Pesa / Tigo / Airtel</b> Malipo Salama</div>
-            <div class="trust-item"><i class="fa-solid fa-bolt" style="color: #ff9500;"></i> <b>Instant Delivery</b> Download Baada ya Malipo</div>
-            <div class="trust-item"><i class="fa-solid fa-headset" style="color: #38bdf8;"></i> <b>24/7 Support</b> Kiswahili & English</div>
-            <div class="trust-item"><i class="fa-solid fa-shield-halved" style="color: #f1c40f;"></i> <b>Game Info</b> Requirements & Details</div>
-        </div>
-
-        <!-- Featured game list -->
+<!-- Featured game list -->
         <section class="featured-games-section" id="trending-games">
-            <h3 class="section-title"><i class="fa-solid fa-crown"></i> Trending Games</h3>
-            <div class="featured-games-grid" id="featuredGamesGrid"></div>
+            <h3 class="section-title"><i class="fa-solid fa-crown"></i> Featured Games</h3>
+            <div class="featured-games-rail" id="featuredGamesGrid"></div>
         </section>
 
         <!-- 3. Latest Games Added Section -->
@@ -351,21 +343,14 @@
     </div>
 </section>        <!-- 4. Main Game Catalog Grid Section -->
         <section id="games-grid-section" style="margin-bottom: 40px;">
-            <h3 id="catalogSectionTitle" class="section-title"><i class="fa-solid fa-layer-group" style="color: #e50914;"></i> All Games</h3>
+            <div class="catalog-heading-row"><h3 id="catalogSectionTitle" class="section-title"><i class="fa-solid fa-layer-group" style="color: #e50914;"></i> All Games</h3><button id="categoryBackButton" class="category-back-button" type="button" onclick="returnToPreviousPage()" style="display:none"><i class="fa-solid fa-arrow-left"></i> Back to previous page</button></div>
             <div id="games-grid" class="full-game-grid">
                 <div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 50px;">
                     <div class="spinner" style="margin: 0 auto 10px;"></div>
-                    <p style="color: #94a3b8;">Inapakiza games za Tanzania...</p>
+                    <p style="color: #94a3b8;">Loading games...</p>
                 </div>
             </div>
-
-            <!-- Show More / Tazama Zaidi Button Container -->
-            <div class="catalog-expand-wrapper" id="catalogExpandWrapper" style="display: none;">
-                <button class="btn-show-more" id="toggleCatalogBtn" onclick="toggleGameCatalog()">
-                    <i class="fa-solid fa-angles-down"></i> Tazama Zaidi (Show More)
-                </button>
-            </div>
-        </section>
+</section>
 
         <!-- Professional Footer -->
         <footer class="portal-professional-footer">
@@ -373,7 +358,7 @@
                 <div class="footer-col">
                     <h3><i class="fa-solid fa-gamepad" style="color: #38bdf8; margin-right: 8px;"></i> Squad Games Store TZ</h3>
                     <p style="font-size: 0.85rem; color: #94a3b8; line-height: 1.6; margin: 0 0 12px 0;">
-                        Duka bora la digital games na mods Tanzania. Pakua repack za PC, mods za malori ya Tanzania, na application mbalimbali.
+                        Your place for PC games, mobile games, and game add-ons.
                     </p>
                     <span style="display: inline-block; background: rgba(37, 211, 102, 0.15); color: #25d366; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; border: 1px solid rgba(37, 211, 102, 0.3);">
                         <i class="fa-solid fa-shield-halved"></i> TZ Verified & Safe Portal
@@ -381,23 +366,23 @@
                 </div>
 
                 <div class="footer-col">
-                    <h3><i class="fa-solid fa-layer-group" style="color: #ff9500; margin-right: 8px;"></i> Aina za Games</h3>
+                    <h3><i class="fa-solid fa-layer-group" style="color: #ff9500; margin-right: 8px;"></i> Game Categories</h3>
                     <ul class="footer-guide-list">
-                        <li><i class="fa-solid fa-angle-right"></i> Tumia navigation ya juu kuchagua Simulator, Racing, au Action.</li>
+                        <li><i class="fa-solid fa-angle-right"></i> Use the navigation above to browse Simulation, Racing, or Action games.</li>
                     </ul>
                 </div>
 
                 <div class="footer-col">
-                    <h3><i class="fa-solid fa-headset" style="color: #007aff; margin-right: 8px;"></i> Huduma kwa Wateja</h3>
+                    <h3><i class="fa-solid fa-headset" style="color: #007aff; margin-right: 8px;"></i> Customer Support</h3>
                     <ul class="footer-guide-list">
-                        <li><i class="fa-solid fa-angle-right"></i> Wasiliana nasi kupitia WhatsApp: <b>+255 692 752 060</b></li>
-                        <li><i class="fa-solid fa-angle-right"></i> Malipo ya M-Pesa, Tigo Pesa, na Airtel Money papo hapo.</li>
+                        <li><i class="fa-solid fa-angle-right"></i> Contact us on WhatsApp: <b>+255 692 752 060</b></li>
+                        <li><i class="fa-solid fa-angle-right"></i> Instant payments by M-Pesa, Tigo Pesa, and Airtel Money.</li>
                     </ul>
                 </div>
             </div>
 
             <div class="footer-bottom-bar">
-                <span>&copy; 2026 Squad Games Store TZ. Haki zote zimehifadhiwa.</span>
+                <span>&copy; 2026 Squad Games Store TZ. All rights reserved.</span>
                 <div class="footer-bottom-links">
                     <a href="https://wa.me/255692752060?text=Hello%20SquadGames" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp Support</a>
                 </div>
