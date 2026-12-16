@@ -18,6 +18,9 @@ let latestCurrentPage = 1;
 const latestPerPage = 12; // Displays 12 games per page in the grid
 let latestGamesSorted = [];
 
+// Catalog Progressive Expansion State (3 lines x 6 columns = 18 games per level)
+let catalogExpandedLevel = 1;
+
 document.addEventListener("DOMContentLoaded", () => {
     console.log("Squad Games Store initialized successfully.");
 
@@ -174,28 +177,41 @@ function initStore(games) {
             catalogTitleEl.innerHTML = `<i class="fa-solid fa-fire"></i> Game Type: ${urlFranchise}`;
         }
     } else {
-        // Featured games slider list (homepage)
-        const featuredTargetIds = ["1", "2", "19", "8", "13", "12", "46", "7", "27", "51"];
-        const featuredGames = games.filter(game => {
-            if (featuredTargetIds.includes(String(game.id))) return true;
-            const title = (game.title || "").toLowerCase();
-            return title.includes("tanzania euro truck simulator 2 + 50 tz mods") ||
-                   title.includes("tanzania euro truck simulator 2 mobile") ||
-                   title.includes("need for speed: heat") ||
-                   title.includes("grand theft auto v legacy") ||
-                   title.includes("fifa 22") ||
-                   title.includes("spider-man: miles morales") ||
-                   title.includes("the last of us part ii") ||
-                   title.includes("carx street") ||
-                   title.includes("black ops iii zombies chronicles") ||
-                   title === "tomb raider";
+        // Featured games slider list (homepage) - Arranged in exact custom order
+        const featuredTargetIds = ["1", "2", "59", "46", "22", "50", "56", "7", "19", "39"];
+        const featuredKeywords = [
+            "tanzania euro truck simulator 2 + 50 tz mods",
+            "tanzania euro truck simulator 2 mobile",
+            "forza horizon 6",
+            "the last of us part ii remastered",
+            "call of duty: modern warfare iii",
+            "shadow of the tomb raider",
+            "assetto corsa – ready to race",
+            "carx street",
+            "need for speed: heat",
+            "fifa 23"
+        ];
+
+        let featuredGames = [];
+
+        featuredTargetIds.forEach(targetId => {
+            const found = games.find(g => String(g.id) === String(targetId));
+            if (found && !featuredGames.includes(found)) {
+                featuredGames.push(found);
+            }
+        });
+
+        featuredKeywords.forEach(keyword => {
+            const found = games.find(g => (g.title || "").toLowerCase().includes(keyword));
+            if (found && !featuredGames.includes(found)) {
+                featuredGames.push(found);
+            }
         });
         
         featuredSliderList = featuredGames.length ? featuredGames : games.slice(0, 10);
         updateHeroSlider(0);
         initAutoSlide();
 
-        // SORT BY ID DESCENDING: Highest ID (newest added) comes first down to ID #1
         latestGamesSorted = [...games].sort((a, b) => {
             const idA = parseInt(a.id, 10) || 0;
             const idB = parseInt(b.id, 10) || 0;
@@ -298,7 +314,6 @@ function renderLatestGamesPage() {
 
     container.innerHTML = gridHTML;
 
-    // Render / Update Pagination Controls below Latest Games Grid
     let paginationContainer = document.getElementById('latestGamesPagination');
     if (!paginationContainer) {
         paginationContainer = document.createElement('div');
@@ -340,7 +355,20 @@ function renderPopularPostsTextSidebar(games) {
     const container = document.getElementById('popularPostsTextList');
     if (!container) return;
 
-    const popularSubset = games.slice(0, 10);
+    const popularCustomIds = ["59", "12", "2", "46", "8", "1", "27", "51", "19", "39"];
+
+    let popularSubset = [];
+    popularCustomIds.forEach(id => {
+        const found = games.find(g => String(g.id) === String(id));
+        if (found && !popularSubset.includes(found)) {
+            popularSubset.push(found);
+        }
+    });
+
+    if (popularSubset.length === 0) {
+        popularSubset = games.slice(0, 10);
+    }
+
     container.innerHTML = popularSubset.map(game => {
         const gameId = game.id || game.title;
         return `
@@ -351,9 +379,6 @@ function renderPopularPostsTextSidebar(games) {
     }).join('');
 }
 
-/**
- * Intelligent Franchise / Game Series Grouper
- */
 function getGameFranchise(title) {
     const t = (title || "").toLowerCase();
     
@@ -377,9 +402,6 @@ function getGameFranchise(title) {
     return cleanTitle;
 }
 
-/**
- * Dynamically builds navbar dropdowns (Includes Home, All Games, Categories, Game Types)
- */
 function renderNavbarDropdowns(games) {
     const container = document.getElementById('dynamic-game-types');
     if (!container) return;
@@ -422,7 +444,7 @@ function renderNavbarDropdowns(games) {
 
     container.innerHTML = `
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: 100%;">
-            <button class="nav-tab ${!urlCat ? 'active' : ''}" onclick="window.location.href='index.html'">
+            <button class="nav-tab ${!urlCat ? 'active' : ''}" onclick="window.location.href='store.html'">
                 <i class="fa-solid fa-house"></i> Home
             </button>
             <button class="nav-tab ${urlCat === 'all_games' ? 'active' : ''}" onclick="filterByCategory('all_games')">
@@ -485,16 +507,16 @@ function filterByCategory(category) {
     const lowerCat = category.toLowerCase();
     closeAllDropdowns();
     if (lowerCat === 'home' || lowerCat === 'all') {
-        window.location.href = 'index.html';
+        window.location.href = 'store.html';
     } else {
-        window.location.href = `index.html?category=${encodeURIComponent(category)}`;
+        window.location.href = `store.html?category=${encodeURIComponent(category)}`;
     }
 }
 window.filterByCategory = filterByCategory;
 
 function filterByFranchise(franchiseKeyword) {
     closeAllDropdowns();
-    window.location.href = `index.html?franchise=${encodeURIComponent(franchiseKeyword)}`;
+    window.location.href = `store.html?franchise=${encodeURIComponent(franchiseKeyword)}`;
 }
 window.filterByFranchise = filterByFranchise;
 
@@ -506,6 +528,7 @@ function applyFilters() {
     const featuredBox = document.querySelector('.apunka-featured-box');
     const latestBox = document.querySelector('.apunka-section-box');
     const trustBar = document.querySelector('.trust-bar');
+    const popularSidebar = document.querySelector('.portal-sidebar');
     const catalogTitleEl = document.getElementById('catalogSectionTitle');
 
     const isFiltering = urlCategory || urlFranchise || currentSearchQuery;
@@ -514,6 +537,7 @@ function applyFilters() {
         if (featuredBox) featuredBox.style.display = 'none';
         if (latestBox) latestBox.style.display = 'none';
         if (trustBar) trustBar.style.display = 'none';
+        if (popularSidebar) popularSidebar.style.display = 'none';
 
         if (currentSearchQuery) {
             if (catalogTitleEl) catalogTitleEl.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Search Results: "${currentSearchQuery}"`;
@@ -528,6 +552,7 @@ function applyFilters() {
         if (featuredBox) featuredBox.style.display = 'block';
         if (latestBox) latestBox.style.display = 'block';
         if (trustBar) trustBar.style.display = 'flex';
+        if (popularSidebar) popularSidebar.style.display = 'block';
         if (catalogTitleEl) catalogTitleEl.innerHTML = `<i class="fa-solid fa-layer-group"></i> Game Catalog & Store`;
     }
 
@@ -568,36 +593,6 @@ function applyFilters() {
         return matchesSearch && matchesCategory;
     });
 
-    // If on homepage ('all' category and no search parameters), strictly limit to 8 curated games
-    if (!urlCategory && !urlFranchise && !currentSearchQuery) {
-        const priorityTitles = [
-            "tanzania euro truck simulator 2 + 50 tz mods packs",
-            "tanzania euro truck simulator 2 mobile",
-            "need for speed most wanted 2005",
-            "need for speed payback",
-            "grand theft auto v legacy",
-            "call of duty: advanced warfare",
-            "fifa 22",
-            "carx street"
-        ];
-
-        let curatedList = [];
-        priorityTitles.forEach(pTitle => {
-            const found = filteredGames.find(g => (g.title || "").toLowerCase().includes(pTitle));
-            if (found && !curatedList.includes(found)) {
-                curatedList.push(found);
-            }
-        });
-
-        filteredGames.forEach(g => {
-            if (!curatedList.includes(g) && curatedList.length < 8) {
-                curatedList.push(g);
-            }
-        });
-
-        filteredGames = curatedList.slice(0, 8);
-    }
-
     renderGameStore(filteredGames);
 }
 
@@ -613,6 +608,8 @@ function renderGameStore(gameList) {
                 <p>No games found matching your search or filters.</p>
             </div>
         `;
+        const wrapper = document.getElementById('catalogExpandWrapper');
+        if (wrapper) wrapper.style.display = 'none';
         return;
     }
 
@@ -642,13 +639,15 @@ function renderGameStore(gameList) {
 
         card.innerHTML = `
             <span class="card-badge">${game.platform || "PC"}</span>
-            <div class="game-img-wrapper" onclick="openDetailsById('${encodeURIComponent(gameId)}')" style="cursor: pointer;">
+            <div class="game-img-wrapper" onclick="openDetailsById('${encodeURIComponent(gameId)}')">
                 <img src="${game.image || 'images/nfsmw-shot1.png'}" alt="${game.title}" class="game-img" loading="lazy" onerror="this.onerror=null; this.src='images/nfsmw-shot1.png';" />
             </div>
-            <div class="game-details">
+            <div class="game-details" onclick="openDetailsById('${encodeURIComponent(gameId)}')">
                 <span class="category-tag">${game.category || game.Category || "General"}</span>
                 <h3>${game.title}</h3>
                 <p>${game.description || ""}</p>
+            </div>
+            <div class="game-details" style="padding-top: 0 !important; padding-bottom: 14px !important; margin-top: auto;">
                 <div class="card-action">
                     <span class="price">${game.price || "FREE"}</span>
                     <div class="action-group">
@@ -661,7 +660,53 @@ function renderGameStore(gameList) {
 
         container.appendChild(card);
     });
+
+    // Automatically check height to display or hide the "Show More" button
+    checkCatalogHeight();
 }
+
+/**
+ * Automatically checks if catalog content exceeds the initial 3 rows height limit
+ */
+function checkCatalogHeight() {
+    const grid = document.getElementById('games-grid');
+    const wrapper = document.getElementById('catalogExpandWrapper');
+    if (grid && wrapper) {
+        // If total items are more than 18 (3 lines x 6 columns) or height exceeds limit, show button
+        if (grid.children.length > 18 || grid.scrollHeight > 1150) {
+            wrapper.style.display = 'block';
+        } else {
+            wrapper.style.display = 'none';
+        }
+    }
+}
+
+/**
+ * Expands 3 more lines (18 games) per click progressively until all are visible
+ */
+function toggleGameCatalog() {
+    const grid = document.getElementById('games-grid');
+    const btn = document.getElementById('toggleCatalogBtn');
+    
+    if (!grid) return;
+
+    catalogExpandedLevel++;
+    
+    // Increase max-height dynamically to reveal 3 more lines per click
+    const newHeight = 1150 * catalogExpandedLevel;
+    grid.style.maxHeight = newHeight + 'px';
+
+    const totalCards = grid.children.length;
+    const revealedCount = catalogExpandedLevel * 18; // 3 lines * 6 columns = 18 games per level
+
+    if (revealedCount >= totalCards || grid.style.maxHeight >= grid.scrollHeight) {
+        grid.classList.add('expanded');
+        btn.innerHTML = '<i class="fa-solid fa-angles-up"></i> Onyesha Kidogo (Show Less)';
+    } else {
+        btn.innerHTML = '<i class="fa-solid fa-angles-down"></i> Tazama Zaidi (Show More)';
+    }
+}
+window.toggleGameCatalog = toggleGameCatalog;
 
 function openDetailsById(id) {
     window.location.href = `details.html?id=${id}`;
@@ -682,9 +727,6 @@ function closeFullScreen() {
 }
 window.closeFullScreen = closeFullScreen;
 
-/**
- * Dual Payment Modal for Paid Games (Selar vs. Vodacom WhatsApp)
- */
 function showPaymentOptionsModal(game) {
     let modal = document.getElementById('payment-options-modal');
     if (!modal) {
@@ -692,9 +734,9 @@ function showPaymentOptionsModal(game) {
         modal.id = 'payment-options-modal';
         modal.className = 'modal-overlay';
         modal.innerHTML = `
-            <div class="modal-content" style="max-width: 440px; background: #16161a; padding: 25px; border-radius: 14px; color: #fff; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.12);">
-                <button onclick="closePaymentOptionsModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
-                <h3 id="payment-modal-title" style="margin-top: 0; margin-bottom: 8px; font-size: 1.25rem; color: #fff;">Choose Payment Method</h3>
+            <div class="modal-content">
+                <button onclick="closePaymentOptionsModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.08); border: none; color: #fff; font-size: 1.1rem; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 10;"><i class="fa-solid fa-xmark"></i></button>
+                <h3 id="payment-modal-title" style="margin-top: 0; margin-bottom: 8px; font-size: 1.2rem; color: #fff; padding-right: 30px;">Choose Payment Method</h3>
                 <p id="payment-modal-subtitle" style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 20px; line-height: 1.4;">Select your preferred payment option below to complete your order securely.</p>
                 
                 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -743,55 +785,8 @@ function closePaymentOptionsModal() {
 window.closePaymentOptionsModal = closePaymentOptionsModal;
 
 function showDownloadPartsModal(game) {
-    let modal = document.getElementById('download-parts-modal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'download-parts-modal';
-        modal.className = 'modal-overlay';
-        modal.innerHTML = `
-            <div class="modal-content" style="max-width: 450px; background: #16161a; padding: 25px; border-radius: 14px; color: #fff; position: relative; box-shadow: 0 15px 35px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.12);">
-                <button onclick="closeDownloadPartsModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
-                <h3 id="parts-modal-title" style="margin-bottom: 8px; font-size: 1.25rem;">Select Download Part</h3>
-                
-                <p style="color: #f1c40f; font-size: 0.85rem; margin-bottom: 12px; font-weight: 600; line-height: 1.4;">
-                    <i class="fa-solid fa-triangle-exclamation"></i> To get this game you are required to download all these parts for proper installation and extraction of the game.
-                </p>
-
-                <p style="color: #aaa; font-size: 0.85rem; margin-bottom: 20px;">Choose a specific part series below to start your direct download link:</p>
-                <div id="parts-list-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
-            </div>
-        `;
-        document.body.appendChild(modal);
-
-        modal.addEventListener('click', function(event) {
-            if (event.target === modal) {
-                closeDownloadPartsModal();
-            }
-        });
-    }
-
-    document.getElementById('parts-modal-title').innerText = `Download: ${game.title}`;
-
-    let partsArray = game.parts || game.downloadParts;
-    if (typeof partsArray === 'string') {
-        try { partsArray = JSON.parse(partsArray); } catch (e) { partsArray = []; }
-    }
-    partsArray = partsArray || [];
-
-    const container = document.getElementById('parts-list-container');
-    container.innerHTML = partsArray.map((part, idx) => {
-        const partUrl = (typeof part === 'object' && part !== null) ? (part.url || part.link || '#') : part;
-        const partName = (typeof part === 'object' && part !== null) ? (part.name || `Part ${idx + 1}`) : `Part ${idx + 1}`;
-
-        return `
-            <a href="${partUrl}" target="_blank" class="btn-action btn-get" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; text-decoration: none;">
-                <span><i class="fa-solid fa-download"></i> ${partName}</span>
-                <i class="fa-solid fa-external-link-alt" style="font-size: 0.8rem;"></i>
-            </a>
-        `;
-    }).join('');
-
-    modal.classList.add('active');
+    const gameId = game.id || game.title;
+    window.location.href = `download.html?id=${encodeURIComponent(gameId)}`;
 }
 window.showDownloadPartsModal = showDownloadPartsModal;
 
