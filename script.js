@@ -160,6 +160,10 @@ function initStore(games) {
     const catalogTitleEl = document.getElementById('catalogSectionTitle');
 
     if (urlCategory || urlFranchise) {
+        const trendingSection = document.getElementById("trending-games");
+        const genreBrowser = document.querySelector(".genre-browser");
+        if (trendingSection) trendingSection.style.display = "none";
+        if (genreBrowser) genreBrowser.style.display = "none";
         const featuredBox = document.querySelector('.apunka-featured-box');
         if (featuredBox) featuredBox.style.display = 'none';
 
@@ -210,8 +214,10 @@ function initStore(games) {
         
         featuredSliderList = featuredGames.length ? featuredGames : games.slice(0, 10);
         renderFeaturedGames();
-        updateHeroSlider(0);
-        initAutoSlide();
+        if (document.getElementById("heroSliderImg")) {
+            updateHeroSlider(0);
+            initAutoSlide();
+        }
 
         latestGamesSorted = [...games].sort((a, b) => {
             const idA = parseInt(a.id, 10) || 0;
@@ -588,7 +594,7 @@ function applyFilters() {
         if (latestBox) latestBox.style.display = 'block';
         if (trustBar) trustBar.style.display = 'flex';
         if (popularSidebar) popularSidebar.style.display = 'block';
-        if (catalogTitleEl) catalogTitleEl.innerHTML = `<i class="fa-solid fa-layer-group"></i> Game Catalog & Store`;
+        if (catalogTitleEl) catalogTitleEl.innerHTML = `<i class="fa-solid fa-layer-group"></i> All Games`;
     }
 
     let filteredGames = loadedGamesData.filter(game => {
