@@ -96,6 +96,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 1000);
     });
 
+    document.addEventListener('click', function(event) {
+        const categoryLink = event.target.closest('a[href*="category="], a[href*="franchise="]');
+        if (!categoryLink) return;
+        const destination = new URL(categoryLink.href, window.location.href);
+        if (!destination.searchParams.has('return')) destination.searchParams.set('return', window.location.href);
+        categoryLink.href = destination.href;
+    });
+
     // 4. Load Game Catalog
     loadGameCatalog();
 });
@@ -158,6 +166,8 @@ function initStore(games) {
     const urlFranchise = urlParams.get('franchise');
 
     const catalogTitleEl = document.getElementById('catalogSectionTitle');
+    const categoryBackButton = document.getElementById('categoryBackButton');
+    if (categoryBackButton) categoryBackButton.style.display = (urlCategory || urlFranchise) ? 'inline-flex' : 'none';
 
     if (urlCategory || urlFranchise) {
         const trendingSection = document.getElementById("trending-games");
@@ -182,19 +192,8 @@ function initStore(games) {
         }
     } else {
         // Featured games slider list (homepage) - Arranged in exact custom order
-        const featuredTargetIds = ["1", "2", "59", "46", "22", "50", "56", "7", "19", "39"];
-        const featuredKeywords = [
-            "tanzania euro truck simulator 2 + 50 tz mods",
-            "tanzania euro truck simulator 2 mobile",
-            "forza horizon 6",
-            "the last of us part ii remastered",
-            "call of duty: modern warfare iii",
-            "shadow of the tomb raider",
-            "assetto corsa – ready to race",
-            "carx street",
-            "need for speed: heat",
-            "fifa 23"
-        ];
+        const featuredTargetIds = ["60", "59", "54", "8", "56", "12", "46", "26"];
+        const featuredKeywords = [];
 
         let featuredGames = [];
 
@@ -259,12 +258,15 @@ function renderFeaturedQuickList() {
 }
 
 function renderFeaturedGames() {
-    const grid = document.getElementById('featuredGamesGrid');
-    const featured = featuredSliderList.slice(0, 6);
-    if (grid) grid.innerHTML = featured.map(game => `
-        <article class="featured-game-card" onclick="openDetailsById('${encodeURIComponent(game.id || game.title)}')">
-            <img src="${escapeHtml(game.image || 'images/nfsmw-shot1.png')}" alt="${escapeHtml(game.title || 'Game cover')}" loading="lazy">
-            <div><h4>${escapeHtml(game.title || 'Featured game')}</h4><strong>${escapeHtml(game.price || 'FREE')}</strong></div>
+    const rail = document.getElementById('featuredGamesGrid');
+    if (!rail) return;
+    rail.innerHTML = featuredSliderList.slice(0, 8).map(game => `
+        <article class="featured-game-card" onclick="openDetailsById('${encodeURIComponent(game.id || game.title)}')" tabindex="0">
+            <div class="featured-game-art">
+                <img src="${escapeHtml(game.image || 'images/nfsmw-shot1.png')}" alt="${escapeHtml(game.title || 'Game cover')}" loading="lazy" onerror="this.onerror=null;this.src='images/nfsmw-shot1.png';">
+                <span class="featured-game-platform">${escapeHtml(game.platform || 'PC')}</span>
+            </div>
+            <div class="featured-game-copy"><h4>${escapeHtml(game.title || 'Featured game')}</h4><strong>${escapeHtml(game.price || 'FREE')}</strong></div>
         </article>`).join('');
 }
 
@@ -544,20 +546,35 @@ function closeAllDropdowns() {
 }
 window.closeAllDropdowns = closeAllDropdowns;
 
+function returnToPreviousPage() {
+    const params = new URLSearchParams(window.location.search);
+    const previous = params.get('return');
+    if (previous) {
+        try {
+            const target = new URL(previous, window.location.href);
+            if (target.origin === window.location.origin) { window.location.href = target.href; return; }
+        } catch (_) {}
+    }
+    if (document.referrer) {
+        try { if (new URL(document.referrer).origin === window.location.origin) { history.back(); return; } } catch (_) {}
+    }
+    window.location.href = 'index.html';
+}
+window.returnToPreviousPage = returnToPreviousPage;
 function filterByCategory(category) {
     const lowerCat = category.toLowerCase();
     closeAllDropdowns();
     if (lowerCat === 'home' || lowerCat === 'all') {
         window.location.href = 'store.html';
     } else {
-        window.location.href = `store.html?category=${encodeURIComponent(category)}`;
+        window.location.href = `store.html?category=${encodeURIComponent(category)}&return=${encodeURIComponent(window.location.href)}`;
     }
 }
 window.filterByCategory = filterByCategory;
 
 function filterByFranchise(franchiseKeyword) {
     closeAllDropdowns();
-    window.location.href = `store.html?franchise=${encodeURIComponent(franchiseKeyword)}`;
+    window.location.href = `store.html?franchise=${encodeURIComponent(franchiseKeyword)}&return=${encodeURIComponent(window.location.href)}`;
 }
 window.filterByFranchise = filterByFranchise;
 
@@ -571,6 +588,8 @@ function applyFilters() {
     const trustBar = document.querySelector('.trust-bar');
     const popularSidebar = document.querySelector('.portal-sidebar');
     const catalogTitleEl = document.getElementById('catalogSectionTitle');
+    const categoryBackButton = document.getElementById('categoryBackButton');
+    if (categoryBackButton) categoryBackButton.style.display = (urlCategory || urlFranchise) ? 'inline-flex' : 'none';
 
     const isFiltering = urlCategory || urlFranchise || currentSearchQuery;
 
@@ -666,7 +685,9 @@ function renderGameStore(gameList) {
         let actionBtnClass = isPaid ? "btn-download" : "btn-get";
 
         let actionButtonsHTML = '';
-        if (isPaid) {
+        if (game.externalPurchase) {
+            actionButtonsHTML = `<a href="${game.downloadUrl}" target="_blank" rel="noopener" class="btn-action btn-get">Official Store</a>`;
+        } else if (isPaid) {
             actionButtonsHTML = `
                 <button class="btn-action ${actionBtnClass}" onclick="showPaymentOptionsModal(loadedGamesData[${originalIndex}])">${actionBtnText}</button>
             `;
@@ -742,9 +763,9 @@ function toggleGameCatalog() {
 
     if (revealedCount >= totalCards || grid.style.maxHeight >= grid.scrollHeight) {
         grid.classList.add('expanded');
-        btn.innerHTML = '<i class="fa-solid fa-angles-up"></i> Onyesha Kidogo (Show Less)';
+        btn.innerHTML = '<i class="fa-solid fa-angles-up"></i> Show Less';
     } else {
-        btn.innerHTML = '<i class="fa-solid fa-angles-down"></i> Tazama Zaidi (Show More)';
+        btn.innerHTML = '<i class="fa-solid fa-angles-down"></i> Show More';
     }
 }
 window.toggleGameCatalog = toggleGameCatalog;
