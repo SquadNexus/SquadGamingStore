@@ -955,3 +955,20 @@ html body { background:#070d18; color:#e8eef7; }
 .details-section-nav a:hover { color:#fff; border-color:#2588e8; }
 .details-section-nav + .info-grid-section { scroll-margin-top:90px; }
 #gameHeroContainer, #infoGridSection, #screenshotsGalleryBox, #recommendedSection, #reviewsSection { scroll-margin-top:90px; }
+
+/* Featured games: compact horizontal shelf, with the full catalog following below. */
+.main-full-container .featured-games-rail { display:flex; gap:16px; overflow-x:auto; overflow-y:hidden; padding:2px 2px 14px; scroll-snap-type:x mandatory; scrollbar-width:thin; }
+.main-full-container .featured-game-card { flex:0 0 clamp(220px,19vw,280px); min-width:0; overflow:hidden; cursor:pointer; scroll-snap-align:start; background:#0d1727; border:1px solid #22334a; border-radius:13px; }
+.main-full-container .featured-game-art { height:175px; position:relative; overflow:hidden; }
+.main-full-container .featured-game-art img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s; }
+.main-full-container .featured-game-card:hover .featured-game-art img { transform:scale(1.04); }
+.main-full-container .featured-game-platform { position:absolute; left:10px; top:10px; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:5px 8px; border-radius:6px; color:#fff; background:rgba(5,12,23,.82); font-size:.68rem; }
+.main-full-container .featured-game-copy { padding:12px 14px 14px; }
+.main-full-container .featured-game-copy h4 { min-height:2.5em; margin:0 0 8px; color:#f5f8fd; font-size:.95rem; line-height:1.3; }
+.main-full-container .featured-game-copy strong { color:#71b9ff; font-size:.88rem; }
+.catalog-heading-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.catalog-heading-row .section-title { margin:0; }
+.category-back-button { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; color:#dce9f9; background:#101e32; border:1px solid #2a3d56; border-radius:9px; cursor:pointer; }
+.category-back-button:hover { color:#fff; border-color:#2588e8; }
+.main-full-container #games-grid-section .full-game-grid { max-height:none !important; overflow:visible !important; }
+@media(max-width:700px) { .main-full-container .featured-game-card { flex-basis:72vw; } .main-full-container .featured-game-art { height:160px; } .catalog-heading-row { align-items:flex-start; flex-direction:column; } }
