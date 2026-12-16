@@ -209,6 +209,7 @@ function initStore(games) {
         });
         
         featuredSliderList = featuredGames.length ? featuredGames : games.slice(0, 10);
+        renderFeaturedGames();
         updateHeroSlider(0);
         initAutoSlide();
 
@@ -237,6 +238,38 @@ function initStore(games) {
 /**
  * Hero Featured Slider Functions with Auto-Slide (3 Seconds)
  */
+function renderFeaturedQuickList() {
+    const quickList = document.getElementById('featuredQuickList');
+    if (!quickList || !featuredSliderList.length) return;
+    const count = Math.min(4, featuredSliderList.length);
+    const upcoming = Array.from({ length: count }, (_, offset) =>
+        featuredSliderList[(currentFeaturedIndex + offset) % featuredSliderList.length]
+    );
+    quickList.innerHTML = upcoming.map((game, index) => `
+        <a class="featured-quick-item ${index === 0 ? 'active' : ''}" href="#" onclick="event.preventDefault(); openFeaturedGame('${encodeURIComponent(game.id || game.title)}');">
+            <img src="${escapeHtml(game.image || 'images/nfsmw-shot1.png')}" alt="" loading="lazy">
+            <span class="featured-quick-copy">${escapeHtml(game.title || 'Featured game')}<strong>${escapeHtml(game.price || 'FREE')}</strong></span>
+        </a>`).join('');
+}
+
+function renderFeaturedGames() {
+    const grid = document.getElementById('featuredGamesGrid');
+    const featured = featuredSliderList.slice(0, 6);
+    if (grid) grid.innerHTML = featured.map(game => `
+        <article class="featured-game-card" onclick="openDetailsById('${encodeURIComponent(game.id || game.title)}')">
+            <img src="${escapeHtml(game.image || 'images/nfsmw-shot1.png')}" alt="${escapeHtml(game.title || 'Game cover')}" loading="lazy">
+            <div><h4>${escapeHtml(game.title || 'Featured game')}</h4><strong>${escapeHtml(game.price || 'FREE')}</strong></div>
+        </article>`).join('');
+}
+
+function openFeaturedGame(gameId) {
+    const decodedId = decodeURIComponent(gameId);
+    const gameIndex = featuredSliderList.findIndex(item => String(item.id || item.title) === decodedId);
+    if (gameIndex < 0) return;
+    updateHeroSlider(gameIndex);
+    resetAutoSlide();
+}
+window.openFeaturedGame = openFeaturedGame;
 function updateHeroSlider(index) {
     if (!featuredSliderList.length) return;
     currentFeaturedIndex = (index + featuredSliderList.length) % featuredSliderList.length;
@@ -247,6 +280,8 @@ function updateHeroSlider(index) {
 
     if (imgEl) imgEl.src = game.image || 'images/nfsmw-shot1.png';
     if (titleEl) titleEl.innerText = game.title;
+    renderFeaturedQuickList();
+
 }
 
 function moveFeaturedSlide(direction) {
