@@ -440,9 +440,9 @@
             <h3 class="section-title" style="margin-bottom: 20px;"><i class="fa-solid fa-comments" style="color: #38bdf8;"></i> Player Reviews & Comments</h3>
             
             <div class="comment-input-box">
-                <input type="text" id="commentAuthorInput" placeholder="Jina lako (Your Name)...">
-                <textarea id="commentTextInput" placeholder="Andika maoni yako hapa (Write your review/comment)..."></textarea>
-                <button class="portal-btn" style="align-self: flex-start; padding: 10px 22px;" onclick="postComment()"><i class="fa-solid fa-paper-plane"></i> Tuma Maoni</button>
+                <input type="text" id="commentAuthorInput" placeholder="Your name...">
+                <textarea id="commentTextInput" placeholder="Write your review..."></textarea>
+                <button class="portal-btn" style="align-self: flex-start; padding: 10px 22px;" onclick="postComment()"><i class="fa-solid fa-paper-plane"></i> Post Review</button>
             </div>
 
             <div id="commentsListContainer">
@@ -505,7 +505,9 @@
             let actionBtnHTML = '';
             let gameParts = game.parts || game.downloadParts;
 
-            if (isPaid) {
+            if (game.externalPurchase) {
+                actionBtnHTML = `<a href="${game.downloadUrl}" target="_blank" rel="noopener" class="portal-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Official Store</a>`;
+            } else if (isPaid) {
                 actionBtnHTML = `<a href="${game.altDownloadUrl || game.downloadUrl || '#'}" target="_blank" rel="noopener" class="portal-btn"><i class="fa-solid fa-cart-shopping"></i> Buy Now (${game.price})</a>`;
             } else if (gameParts && gameParts.length > 0) {
                 actionBtnHTML = `<a href="download.html?id=${encodeURIComponent(game.id || game.title)}" class="portal-btn"><i class="fa-solid fa-download"></i> Download Parts</a>`;
@@ -607,7 +609,7 @@
             const saved = JSON.parse(localStorage.getItem('comments_' + gameId) || '[]');
             
             if (saved.length === 0) {
-                container.innerHTML = `<p style="color: #64748b; font-size: 0.85rem; font-style: italic;">Hakuna maoni bado. Kuwa wa kwanza kuweka maoni yako!</p>`;
+                container.innerHTML = `<p style="color: #64748b; font-size: 0.85rem; font-style: italic;">No reviews yet. Be the first to leave a review!</p>`;
                 return;
             }
 
@@ -628,7 +630,7 @@
             const text = textInput.value.trim();
 
             if (!text) {
-                alert("Tafadhali andika maoni kabla ya kutuma.");
+                alert("Please enter a comment before posting.");
                 return;
             }
 
