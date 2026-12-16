@@ -284,7 +284,8 @@
             .hero-main-title { font-size: 1.8rem; }
             .hero-dots-pagination { right: 20px; bottom: 20px; }
         }
-    </style>
+    
+</style>
 </head>
 <body>
 
@@ -313,6 +314,7 @@
     <!-- Main Full-Width Container -->
     <div class="main-full-container">
 
+        <div class="hero-feature-layout">
         <!-- HD Cinematic Featured Spotlight Hero Banner -->
         <div class="modern-hero-spotlight" onclick="openFeaturedDetails()">
             <img id="heroSliderImg" src="" alt="Featured Game HD" class="hero-bg-image">
@@ -342,6 +344,9 @@
             </div>
         </div>
 
+        <aside class="featured-quick-list" id="featuredQuickList" aria-label="Featured games"></aside>
+        </div>
+
         <!-- 2. Trust Bar -->
         <div class="trust-bar" style="margin-bottom: 30px;">
             <div class="trust-item"><i class="fa-solid fa-mobile-screen-button" style="color: #22c55e;"></i> <b>M-Pesa / Tigo / Airtel</b> Malipo Salama</div>
@@ -349,6 +354,12 @@
             <div class="trust-item"><i class="fa-solid fa-headset" style="color: #38bdf8;"></i> <b>24/7 Support</b> Kiswahili & English</div>
             <div class="trust-item"><i class="fa-solid fa-shield-halved" style="color: #f1c40f;"></i> <b>100% Verified</b> Safe Games</div>
         </div>
+
+        <!-- Featured game list -->
+        <section class="featured-games-section">
+            <h3 class="section-title"><i class="fa-solid fa-crown"></i> Featured Games</h3>
+            <div class="featured-games-grid" id="featuredGamesGrid"></div>
+        </section>
 
         <!-- 3. Latest Games Added Section -->
         <div class="apunka-section-box" style="margin-bottom: 30px;">
