@@ -319,11 +319,31 @@
     <!-- Main Full-Width Container -->
     <div class="main-full-container">
 
-<!-- Featured game list -->
-        <section class="featured-games-section" id="trending-games">
-            <h3 class="section-title"><i class="fa-solid fa-crown"></i> Featured Games</h3>
-            <div class="featured-games-rail" id="featuredGamesGrid"></div>
-        </section>
+<!-- Featured games hero carousel -->
+<section class="featured-games-section" id="trending-games" aria-label="Featured games">
+    <div class="featured-hero-slider" id="featuredHeroSlider" aria-roledescription="carousel">
+        <img id="heroSliderImg" class="featured-hero-image" src="images/nfsmw-shot1.png" alt="Featured game artwork">
+        <div class="featured-hero-overlay"></div>
+        <div class="featured-hero-content">
+            <span class="featured-hero-label"><i class="fa-solid fa-crown"></i> Featured Game <span id="heroSliderPosition"></span></span>
+            <h1 id="heroSliderTitle">Featured Games</h1>
+            <p id="heroSliderDescription">Explore the latest featured games.</p>
+            <div class="featured-hero-meta"><span id="heroSliderPlatform"></span><span id="heroSliderCategory"></span><strong id="heroSliderPrice"></strong></div>
+            <div class="featured-hero-actions">
+                <a id="heroSliderCta" class="featured-hero-primary" href="details.html">View Game <i class="fa-solid fa-arrow-right"></i></a>
+                <a id="heroSliderDetails" class="featured-hero-secondary" href="details.html">Details <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+        <div class="featured-hero-bottom">
+            <div class="featured-hero-progress"><span id="heroSliderProgress"></span></div>
+            <div class="featured-hero-dots" id="heroSliderDots" aria-label="Choose featured game"></div>
+            <div class="featured-hero-arrows">
+                <button type="button" aria-label="Previous featured game" onclick="moveFeaturedSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" aria-label="Next featured game" onclick="moveFeaturedSlide(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</section>
 
         <!-- 3. Latest Games Added Section -->
         <div class="apunka-section-box latest-games-section" id="latest-games" style="margin-bottom: 30px;">
