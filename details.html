@@ -380,7 +380,8 @@
         <a href="index.html" class="portal-btn secondary" style="padding: 8px 16px; font-size: 0.8rem;"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
     </header>
 
-    <div class="details-container">
+    <main class="details-container">
+        <nav class="details-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#games-grid-section">All Games</a><span>/</span><span id="gameBreadcrumbTitle">Loading game…</span></nav>
         <!-- Game Hero Overview Box -->
         <div class="game-hero-wrapper" id="gameHeroContainer">
             <div class="loading-state" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
@@ -397,9 +398,9 @@
                 <div style="font-size: 0.85rem; color: #cbd5e1; line-height: 1.6;">
                     <p><i class="fa-solid fa-check" style="color: #22c55e; margin-right: 6px;"></i> Game is pre-installed / portable, therefore you do not need complex installation setups.</p>
                     <p><i class="fa-solid fa-check" style="color: #22c55e; margin-right: 6px;"></i> Extract the downloaded ZIP or RAR package using WinRAR or 7-Zip.</p>
-                    <p><i class="fa-solid fa-check" style="color: #22c55e; margin-right: 6px;"></i> Run the game executable as Administrator. Fully tested and verified for Tanzania PCs.</p>
+                    <p><i class="fa-solid fa-check" style="color: #22c55e; margin-right: 6px;"></i> Follow the game included setup notes and use a trusted source for game files.</p>
                     <div style="background: rgba(255,149,0,0.1); border-left: 3px solid #ff9500; padding: 10px; border-radius: 4px; margin-top: 15px;">
-                        <b style="color: #ff9500;">Important Note:</b> Disable Windows Defender real-time protection temporarily during extraction if needed to prevent false positives.
+                        <b style="color: #8dcaff;">Safety note:</b> Keep Windows security protection turned on. If a file is flagged, do not disable protection or run it as administrator; check the download source first.
                     </div>
                 </div>
             </div>
@@ -407,14 +408,7 @@
             <!-- PC Requirements (Structured cleanly line-by-line) -->
             <div class="content-card-box">
                 <h3><i class="fa-solid fa-laptop-code" style="color: #ff9500;"></i> System Requirements</h3>
-                <div id="systemRequirementsContent">
-                    <div class="spec-row"><span class="spec-label">OS</span><span class="spec-value" id="reqOS">Windows 10 / 11 (64-bit)</span></div>
-                    <div class="spec-row"><span class="spec-label">Processor</span><span class="spec-value" id="reqCPU">Intel Core i5 / AMD Ryzen 5</span></div>
-                    <div class="spec-row"><span class="spec-label">Memory (RAM)</span><span class="spec-value" id="reqRAM">8 GB / 16 GB RAM</span></div>
-                    <div class="spec-row"><span class="spec-label">Graphics</span><span class="spec-value" id="reqGPU">NVIDIA GeForce GTX 970 / AMD RX 470</span></div>
-                    <div class="spec-row"><span class="spec-label">Storage</span><span class="spec-value" id="reqStorage">Available Hard Disk Space</span></div>
-                    <div class="spec-row"><span class="spec-label">DirectX</span><span class="spec-value">Version 11 Compatible</span></div>
-                </div>
+                <div id="systemRequirementsContent"><p class="requirements-placeholder">Game requirements will appear here when available.</p></div>
             </div>
         </div>
 
@@ -444,7 +438,7 @@
                 <!-- Dynamically loaded comments -->
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Fullscreen Image Modal -->
     <div id="fullscreen-overlay" class="fullscreen-overlay" onclick="closeFullScreen()" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 99999; align-items: center; justify-content: center;">
@@ -486,6 +480,9 @@
 
         function renderGameDetails(game) {
             const container = document.getElementById('gameHeroContainer');
+            const breadcrumbTitle = document.getElementById('gameBreadcrumbTitle');
+            if (breadcrumbTitle) breadcrumbTitle.innerText = game.title || 'Game details';
+            document.title = `${game.title || 'Game Details'} - Squad Games Store TZ`;
             const gameImg = game.image || 'images/nfsmw-shot1.png';
             
             // Set dynamic cinematic background backdrop
@@ -518,9 +515,9 @@
                     <h1>${game.title}</h1>
 
                     <div class="meta-badges-row">
-                        <span class="meta-badge highlight"><i class="fa-solid fa-shield-halved"></i> 100% Verified</span>
-                        <span class="meta-badge"><i class="fa-solid fa-hard-drive"></i> Size: ${game.size || 'Standard'}</span>
-                        <span class="meta-badge"><i class="fa-solid fa-calendar"></i> Released: 2026</span>
+                        <span class="meta-badge highlight"><i class="fa-solid fa-desktop"></i> ${game.platform || "PC Game"}</span>
+                        <span class="meta-badge"><i class="fa-solid fa-hard-drive"></i> Size: ${game.size || 'See requirements'}</span>
+                        <span class="meta-badge"><i class="fa-solid fa-layer-group"></i> ${game.category || 'Game'}</span>
                         <span class="meta-badge"><i class="fa-solid fa-tag"></i> ${game.price || 'FREE'}</span>
                     </div>
 
@@ -541,11 +538,18 @@
 
             // Display Info Grid (Requirements & Installation Guide)
             document.getElementById('infoGridSection').style.display = 'grid';
-            if (game.size) {
-                document.getElementById('reqStorage').innerText = game.size + ' available space';
-            }
             if (game.requirements) {
-                document.getElementById('reqCPU').innerText = game.requirements;
+                const requirements = String(game.requirements)
+                    .replace(/<br\s*\/?>/gi, "\n")
+                    .split(/\n|;/)
+                    .map(line => line.trim())
+                    .filter(Boolean);
+                document.getElementById('systemRequirementsContent').innerHTML = requirements.map(line => {
+                    const labeled = line.match(/^([^:]{2,32}):\s*(.+)$/);
+                    const label = labeled ? labeled[1] : 'Requirement';
+                    const value = labeled ? labeled[2] : line;
+                    return `<div class="spec-row"><span class="spec-label">${escapeHtml(label)}</span><span class="spec-value">${escapeHtml(value)}</span></div>`;
+                }).join('');
             }
 
             // Render Screenshots Gallery if available in game data
@@ -640,7 +644,7 @@
         }
 
         function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
     </script>
 </body>
