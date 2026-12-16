@@ -372,13 +372,20 @@
     </div>
 
     <!-- Top Header -->
-    <header class="gamingtz-header">
-        <a href="index.html" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
-            <div style="font-family: 'Permanent Marker', cursive; font-size: 1.8rem; color: #fff;">SquAd<span style="color: #ff9500;">GameZ</span></div>
-            <span style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; color: #cbd5e1;">STORE</span>
-        </a>
-        <a href="index.html" class="portal-btn secondary" style="padding: 8px 16px; font-size: 0.8rem;"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
-    </header>
+    <header class="gamingtz-header ank-header ank-detail-header">
+    <div class="ank-brand-group">
+        <details class="ank-menu">
+            <summary aria-label="Open navigation"><i class="fa-solid fa-bars"></i></summary>
+            <div class="ank-menu-panel">
+                <a href="index.html#games-grid-section">All Games</a><a href="index.html#trending-games">Trending</a>
+                <a href="index.html#latest-games">Latest Games</a><a href="download.html">Downloads</a>
+            </div>
+        </details>
+        <a href="index.html" class="ank-brand">SquAd<span>GameZ</span></a>
+    </div>
+    <nav class="ank-main-nav ank-detail-nav"><a href="index.html#games-grid-section">All Games</a><a href="index.html#trending-games">Trending</a><a href="download.html">Downloads</a></nav>
+    <a href="index.html" class="ank-back-link"><i class="fa-solid fa-arrow-left"></i> Back to games</a>
+</header>
 
     <main class="details-container">
         <nav class="details-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#games-grid-section">All Games</a><span>/</span><span id="gameBreadcrumbTitle">Loading game…</span></nav>
@@ -389,6 +396,10 @@
                 <p style="color: #94a3b8;">Loading game details...</p>
             </div>
         </div>
+
+        <nav class="details-section-nav" aria-label="Game page sections">
+            <a href="#gameHeroContainer">Overview</a><a href="#infoGridSection">Setup & requirements</a><a href="#screenshotsGalleryBox">Screenshots</a><a href="#recommendedSection">Similar games</a><a href="#reviewsSection">Reviews</a>
+        </nav>
 
         <!-- Installation & PC Requirements Grid -->
         <div class="info-grid-section" id="infoGridSection" style="display: none;">
@@ -425,7 +436,7 @@
         </div>
 
         <!-- Interactive Comments & Reviews Section -->
-        <div class="comments-section-box">
+        <div class="comments-section-box" id="reviewsSection">
             <h3 class="section-title" style="margin-bottom: 20px;"><i class="fa-solid fa-comments" style="color: #38bdf8;"></i> Player Reviews & Comments</h3>
             
             <div class="comment-input-box">
@@ -495,7 +506,7 @@
             let gameParts = game.parts || game.downloadParts;
 
             if (isPaid) {
-                actionBtnHTML = `<button class="portal-btn" onclick="showPaymentOptionsModal(${JSON.stringify(game).replace(/"/g, '&quot;')})"><i class="fa-solid fa-cart-shopping"></i> Buy Now (${game.price})</button>`;
+                actionBtnHTML = `<a href="${game.altDownloadUrl || game.downloadUrl || '#'}" target="_blank" rel="noopener" class="portal-btn"><i class="fa-solid fa-cart-shopping"></i> Buy Now (${game.price})</a>`;
             } else if (gameParts && gameParts.length > 0) {
                 actionBtnHTML = `<a href="download.html?id=${encodeURIComponent(game.id || game.title)}" class="portal-btn"><i class="fa-solid fa-download"></i> Download Parts</a>`;
             } else {
