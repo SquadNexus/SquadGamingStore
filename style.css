@@ -793,3 +793,61 @@ h1, h2, h3, h4, h5, h6, button, input, .section-title, .gamingtz-nav-item {
     .featured-quick-item img { flex-basis:68px; width:68px; min-height:64px; }
     .featured-games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* AnkerGames-inspired catalog and game detail layout */
+:root { --catalog-blue: #2588e8; --catalog-blue-soft: rgba(37,136,232,.14); --catalog-surface: #0e1728; --catalog-border: #24334a; }
+body .gamingtz-header { background: rgba(5, 12, 25, .97); border-bottom: 1px solid #1d2b41; }
+.main-full-container { color: #e8eef7; }
+.main-full-container .section-title { color: #f4f7fc; font-style: normal; }
+.main-full-container .hero-feature-layout .modern-hero-spotlight,
+.main-full-container .hero-feature-layout .cinematic-hero-box { background: #0d1626; border: 1px solid var(--catalog-border); box-shadow: 0 16px 42px rgba(0,0,0,.32); }
+.main-full-container .hero-feature-layout .hero-tag-badge,
+.main-full-container .hero-feature-layout .hero-btn-primary { background: var(--catalog-blue); color: #fff; box-shadow: 0 6px 20px rgba(37,136,232,.24); }
+.main-full-container .hero-feature-layout .hero-btn-primary:hover { background: #1474d1; }
+.main-full-container .hero-feature-layout .hero-slider-wrapper { box-shadow: none; }
+.main-full-container .hero-feature-layout .slider-arrow:hover { background: var(--catalog-blue); border-color: var(--catalog-blue); }
+.main-full-container .hero-feature-layout .hero-dot.active { background: var(--catalog-blue); box-shadow: 0 0 12px rgba(37,136,232,.55); }
+.main-full-container .featured-quick-item { background: var(--catalog-surface); border-color: var(--catalog-border); }
+.main-full-container .featured-quick-item.active, .main-full-container .featured-quick-item:hover { border-color: var(--catalog-blue); background: #12223a; }
+.main-full-container .featured-quick-copy strong, .main-full-container .featured-game-card strong { color: #71b9ff; }
+.main-full-container .featured-game-card, .main-full-container .game-card { background: var(--catalog-surface) !important; border-color: var(--catalog-border) !important; box-shadow: 0 8px 22px rgba(0,0,0,.24) !important; }
+.main-full-container .featured-game-card:hover, .main-full-container .game-card:hover { border-color: var(--catalog-blue) !important; box-shadow: 0 12px 28px rgba(37,136,232,.16) !important; }
+.main-full-container .game-details { background: var(--catalog-surface) !important; }
+.main-full-container .category-tag, .main-full-container .price { color: #71b9ff !important; }
+.main-full-container .btn-action, .main-full-container .btn-get { background: var(--catalog-blue); }
+.main-full-container .trust-bar, .main-full-container .apunka-section-box { background: #0e1728; border-color: var(--catalog-border); }
+.details-container { max-width: 1220px; margin: 24px auto; padding: 0 22px; }
+.details-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 18px; color:#94a3b8; font-size:.82rem; }
+.details-breadcrumb a { color:#a8c8ee; text-decoration:none; }
+.details-breadcrumb a:hover { color:#fff; }
+.details-breadcrumb span:last-child { color:#e8eef7; }
+.details-container .game-hero-wrapper { grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap:30px; padding:26px; background:#0d1626; border:1px solid var(--catalog-border); border-radius:18px; box-shadow:0 16px 42px rgba(0,0,0,.32); }
+.details-container .game-poster-box { height:390px; border:1px solid var(--catalog-border); background:#080f1c; }
+.details-container .game-info-content h1 { font-size:clamp(1.6rem,3vw,2.3rem); text-transform:uppercase; line-height:1.12; }
+.details-container .meta-badge { background:#121f33; border-color:#2b405d; color:#d5e2f3; }
+.details-container .meta-badge.highlight { color:#85c7ff; border-color:rgba(37,136,232,.45); background:var(--catalog-blue-soft); }
+.details-container .genre-pill { color:#8dcaff; border-color:rgba(37,136,232,.38); background:var(--catalog-blue-soft); }
+.details-container .portal-btn { background:var(--catalog-blue); box-shadow:0 6px 18px rgba(37,136,232,.24); }
+.details-container .portal-btn:hover { background:#1474d1; }
+.details-container .portal-btn.secondary { background:#121f33; border-color:#2b405d; box-shadow:none; }
+.details-container .content-card-box, .details-container .screenshots-gallery-box, .details-container .comments-section-box { background:#0d1626; border-color:var(--catalog-border); border-radius:16px; }
+.details-container .content-card-box h3, .details-container .section-title { color:#f4f7fc; }
+.details-container .spec-row { border-bottom-color:#21314a; }
+.details-container .spec-label { color:#9eb1cb; }
+.details-container .spec-value { color:#e8eef7; }
+.details-container .screenshot-thumb { border-color:#2b405d; }
+.details-container .recommended-grid .game-card { background:#101b2d !important; border-color:var(--catalog-border) !important; }
+.details-container .comment-author { color:#79bdff; }
+.details-container .comment-input-box input, .details-container .comment-input-box textarea { background:#091221; border-color:#2b405d; }
+@media (max-width: 900px) {
+    .details-container .game-hero-wrapper { grid-template-columns: 220px minmax(0,1fr); gap:20px; padding:20px; }
+    .details-container .game-poster-box { height:330px; }
+}
+@media (max-width: 640px) {
+    .details-container { margin:16px auto; padding:0 14px; }
+    .details-container .game-hero-wrapper { grid-template-columns:1fr; padding:16px; gap:18px; }
+    .details-container .game-poster-box { width:min(100%,250px); height:330px; margin:0 auto; }
+    .details-container .game-info-content h1 { font-size:1.55rem; }
+    .details-container .info-grid-section { grid-template-columns:1fr; gap:16px; }
+    .details-container .screenshots-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
