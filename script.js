@@ -12,6 +12,7 @@ let currentCategory = "all";
 let currentFeaturedIndex = 0;
 let featuredSliderList = [];
 let autoSlideTimer = null;
+const featuredSlideInterval = 6000;
 
 // Latest Games Pagination State
 let latestCurrentPage = 1;
@@ -258,17 +259,17 @@ function renderFeaturedQuickList() {
 }
 
 function renderFeaturedGames() {
-    const rail = document.getElementById('featuredGamesGrid');
-    if (!rail) return;
-    rail.innerHTML = featuredSliderList.slice(0, 8).map(game => `
-        <article class="featured-game-card" onclick="openDetailsById('${encodeURIComponent(game.id || game.title)}')" tabindex="0">
-            <div class="featured-game-art">
-                <img src="${escapeHtml(game.image || 'images/nfsmw-shot1.png')}" alt="${escapeHtml(game.title || 'Game cover')}" loading="lazy" onerror="this.onerror=null;this.src='images/nfsmw-shot1.png';">
-                <span class="featured-game-platform">${escapeHtml(game.platform || 'PC')}</span>
-            </div>
-            <div class="featured-game-copy"><h4>${escapeHtml(game.title || 'Featured game')}</h4><strong>${escapeHtml(game.price || 'FREE')}</strong></div>
-        </article>`).join('');
+    const dots = document.getElementById('heroSliderDots');
+    if (!dots) return;
+    dots.innerHTML = featuredSliderList.slice(0, 8).map((game, index) => `
+        <button type="button" class="featured-hero-dot ${index === currentFeaturedIndex ? 'active' : ''}" aria-label="Show ${escapeHtml(game.title || 'featured game')}" aria-current="${index === currentFeaturedIndex ? 'true' : 'false'}" onclick="setFeaturedSlide(${index})"></button>`).join('');
 }
+
+function setFeaturedSlide(index) {
+    updateHeroSlider(index);
+    resetAutoSlide();
+}
+window.setFeaturedSlide = setFeaturedSlide;
 
 function openFeaturedGame(gameId) {
     const decodedId = decodeURIComponent(gameId);
@@ -285,11 +286,62 @@ function updateHeroSlider(index) {
 
     const imgEl = document.getElementById('heroSliderImg');
     const titleEl = document.getElementById('heroSliderTitle');
+    const descriptionEl = document.getElementById('heroSliderDescription');
+    const platformEl = document.getElementById('heroSliderPlatform');
+    const categoryEl = document.getElementById('heroSliderCategory');
+    const priceEl = document.getElementById('heroSliderPrice');
+    const positionEl = document.getElementById('heroSliderPosition');
+    const ctaEl = document.getElementById('heroSliderCta');
+    const detailsEl = document.getElementById('heroSliderDetails');
+    const progressEl = document.getElementById('heroSliderProgress');
+    const copyEl = document.querySelector('.featured-hero-content');
 
-    if (imgEl) imgEl.src = game.image || 'images/nfsmw-shot1.png';
-    if (titleEl) titleEl.innerText = game.title;
-    renderFeaturedQuickList();
-
+    if (imgEl) {
+        imgEl.dataset.fallbackUsed = 'false';
+        imgEl.onerror = () => {
+            if (imgEl.dataset.fallbackUsed !== 'true') {
+                imgEl.dataset.fallbackUsed = 'true';
+                imgEl.src = game.heroFallbackImage || game.image || 'images/nfsmw-shot1.png';
+            } else {
+                imgEl.onerror = null;
+                imgEl.src = 'images/nfsmw-shot1.png';
+            }
+        };
+        imgEl.src = game.heroImage || game.image || 'images/nfsmw-shot1.png';
+        imgEl.alt = `${game.title || 'Featured game'} artwork`;
+        imgEl.classList.remove('is-changing');
+        void imgEl.offsetWidth;
+        imgEl.classList.add('is-changing');
+    }
+    if (copyEl) {
+        copyEl.classList.remove('is-changing');
+        void copyEl.offsetWidth;
+        copyEl.classList.add('is-changing');
+    }
+    if (titleEl) titleEl.textContent = game.title || 'Featured game';
+    if (descriptionEl) descriptionEl.textContent = game.description || 'Explore this featured game.';
+    if (platformEl) platformEl.textContent = game.platform || 'PC';
+    if (categoryEl) categoryEl.textContent = game.category || 'Featured';
+    if (priceEl) priceEl.textContent = game.price || 'FREE';
+    if (positionEl) positionEl.textContent = `${String(currentFeaturedIndex + 1).padStart(2, '0')} / ${String(featuredSliderList.length).padStart(2, '0')}`;
+    const detailsUrl = `details.html?id=${encodeURIComponent(game.id || game.title)}`;
+    if (detailsEl) detailsEl.href = detailsUrl;
+    if (ctaEl) {
+        ctaEl.href = game.externalPurchase ? game.downloadUrl : detailsUrl;
+        ctaEl.target = game.externalPurchase ? '_blank' : '';
+        ctaEl.rel = game.externalPurchase ? 'noopener' : '';
+        ctaEl.innerHTML = game.externalPurchase ? 'Official Store <i class="fa-solid fa-arrow-up-right-from-square"></i>' : 'View Game <i class="fa-solid fa-arrow-right"></i>';
+    }
+    document.querySelectorAll('.featured-hero-dot').forEach((dot, dotIndex) => {
+        const active = dotIndex === currentFeaturedIndex;
+        dot.classList.toggle('active', active);
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+    if (progressEl) {
+        progressEl.style.animation = 'none';
+        void progressEl.offsetWidth;
+        progressEl.style.animation = `featuredProgress ${featuredSlideInterval}ms linear forwards`;
+    }
 }
 
 function moveFeaturedSlide(direction) {
@@ -310,14 +362,18 @@ function initAutoSlide() {
     if (autoSlideTimer) clearInterval(autoSlideTimer);
     autoSlideTimer = setInterval(() => {
         updateHeroSlider(currentFeaturedIndex + 1);
-    }, 3000);
+    }, featuredSlideInterval);
 
-    const sliderContainer = document.querySelector('.hero-slider-wrapper');
-    if (sliderContainer) {
+    const sliderContainer = document.querySelector('.featured-hero-slider');
+    if (sliderContainer && sliderContainer.dataset.pauseBound !== 'true') {
+        sliderContainer.dataset.pauseBound = 'true';
         sliderContainer.addEventListener('mouseenter', () => {
             if (autoSlideTimer) clearInterval(autoSlideTimer);
+            const progress = document.getElementById('heroSliderProgress');
+            if (progress) progress.style.animationPlayState = 'paused';
         });
         sliderContainer.addEventListener('mouseleave', () => {
+            updateHeroSlider(currentFeaturedIndex);
             initAutoSlide();
         });
     }
