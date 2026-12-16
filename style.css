@@ -851,3 +851,107 @@ body .gamingtz-header { background: rgba(5, 12, 25, .97); border-bottom: 1px sol
     .details-container .info-grid-section { grid-template-columns:1fr; gap:16px; }
     .details-container .screenshots-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* Full site layout inspired by AnkerGames */
+html body { background:#070d18; color:#e8eef7; }
+.gamingtz-header.ank-header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:24px; padding:14px clamp(16px,4vw,48px); min-height:68px; background:#070d18; border-bottom:1px solid #1d2b41; }
+.ank-brand-group { display:flex; align-items:center; gap:14px; }
+.ank-brand { color:#f5f8fd; text-decoration:none; font-family:Arial,sans-serif; font-size:1.45rem; font-weight:900; letter-spacing:-.04em; white-space:nowrap; }
+.ank-brand span { color:#39a8f5; }
+.ank-menu { position:relative; display:none; }
+.ank-menu summary { display:grid; place-items:center; width:38px; height:38px; list-style:none; cursor:pointer; color:#e8eef7; border:1px solid #26364d; border-radius:10px; }
+.ank-menu summary::-webkit-details-marker { display:none; }
+.ank-menu-panel { position:absolute; top:46px; left:0; z-index:2000; width:220px; padding:8px; background:#0e1728; border:1px solid #26364d; border-radius:12px; box-shadow:0 16px 36px rgba(0,0,0,.45); }
+.ank-menu-panel a { display:block; padding:11px 12px; color:#d7e2f0; text-decoration:none; border-radius:8px; }
+.ank-menu-panel a:hover { color:#fff; background:#162742; }
+.ank-main-nav { display:flex; justify-content:center; align-items:center; gap:6px; background:transparent; border:0; padding:0; }
+.ank-main-nav .gamingtz-nav-item, .ank-detail-nav a { padding:9px 12px; color:#b6c3d6; font-size:.88rem; text-decoration:none; border-radius:9px; }
+.ank-main-nav .gamingtz-nav-item:hover, .ank-main-nav .gamingtz-nav-item.active, .ank-detail-nav a:hover { color:#fff; background:#111f34; }
+.ank-search { width:min(250px,24vw) !important; padding:8px 13px; background:#0d1727; border-color:#26364d; border-radius:11px; }
+.ank-search input { color:#f5f8fd; }
+.ank-search input::placeholder { color:#8192aa; }
+.ank-detail-header { grid-template-columns:auto minmax(0,1fr) auto !important; }
+.ank-detail-nav { display:flex; justify-content:center; }
+.ank-back-link { padding:9px 12px; border:1px solid #26364d; border-radius:10px; color:#c5d5e9; text-decoration:none; font-size:.86rem; }
+.ank-back-link:hover { color:#fff; border-color:#39a8f5; }
+.floating-side-dock { display:none !important; }
+.main-full-container { max-width:1320px; margin:0 auto; padding:22px clamp(14px,3vw,32px); }
+.main-full-container .trust-bar { margin:0 0 26px !important; padding:12px 16px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; background:#0c1524; border:1px solid #1d2b41; border-radius:14px; }
+.main-full-container .trust-item { min-height:42px; justify-content:center; color:#a9bad0; font-size:.82rem; text-align:center; }
+.main-full-container .featured-games-section { margin:24px 0 32px; }
+.main-full-container .section-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 15px; color:#f5f8fd; font-size:1.12rem; font-weight:750; }
+.main-full-container .featured-games-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; }
+.main-full-container .featured-game-card { border-radius:12px; background:#0e1728; }
+.main-full-container .featured-game-card img { height:190px; }
+.main-full-container .featured-game-card div { min-height:86px; padding:12px; }
+.main-full-container .featured-game-card h4 { font-size:.88rem; }
+.main-full-container .latest-games-section { margin:24px 0 30px; padding:0; background:transparent; border:0; }
+.main-full-container .latest-games-grid { gap:14px; }
+.main-full-container .latest-game-card { flex-basis:190px; background:#0e1728; border:1px solid #24334a; }
+.main-full-container #games-grid-section { margin-bottom:44px !important; }
+.main-full-container #games-grid-section .full-game-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.main-full-container .game-img-wrapper { height:190px; }
+.main-full-container .game-card { border-radius:12px !important; }
+.main-full-container .game-details { padding:12px !important; }
+.main-full-container .game-details h3 { font-size:.9rem !important; }
+.main-full-container .game-details p { font-size:.78rem !important; }
+.main-full-container .catalog-expand-wrapper { margin:24px 0; }
+.main-full-container .btn-show-more { background:#167bd2; box-shadow:none; }
+.details-container { max-width:1180px; }
+.details-container .game-hero-wrapper { grid-template-columns:minmax(230px,300px) minmax(0,1fr); align-items:center; }
+.details-container .game-poster-box { height:390px; border-radius:14px; }
+.details-container .game-info-content { max-width:760px; }
+.details-container .game-info-content h1 { margin-bottom:14px; }
+.details-container .game-synopsis { max-width:68ch; color:#b8c6d9; font-size:.94rem; }
+.details-container .meta-badges-row { margin:14px 0; }
+.details-container .action-buttons-row { margin-top:20px; }
+.details-container .action-buttons-row .portal-btn { min-height:44px; }
+.details-container .info-grid-section { align-items:stretch; }
+.details-container .content-card-box { padding:22px; }
+.details-container .content-card-box h3 { font-size:1.08rem; }
+.details-container .screenshots-gallery-box { margin-bottom:24px; }
+.details-container .screenshots-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.details-container .screenshot-thumb { height:160px; }
+.details-container .recommended-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.details-container .comments-section-box { margin-bottom:40px; }
+@media (max-width:1050px) {
+    .gamingtz-header.ank-header { grid-template-columns:auto 1fr; gap:12px; }
+    .ank-main-nav { grid-column:1/-1; grid-row:2; justify-content:flex-start; }
+    .ank-search { grid-column:2; grid-row:1; justify-self:end; }
+    .ank-detail-header { grid-template-columns:auto 1fr !important; }
+    .ank-detail-nav { display:none; }
+    .ank-back-link { justify-self:end; }
+    .main-full-container .featured-games-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+    .gamingtz-header.ank-header { display:flex; flex-wrap:wrap; gap:12px; padding:12px 14px; }
+    .ank-menu { display:block; }
+    .ank-main-nav { display:none; }
+    .ank-search { flex:1 1 100%; width:100% !important; order:3; }
+    .ank-detail-header { display:flex; }
+    .ank-back-link { margin-left:auto; }
+    .main-full-container { padding:16px 14px; }
+    .main-full-container .trust-bar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .main-full-container .featured-games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .main-full-container .featured-game-card img { height:150px; }
+    .main-full-container #games-grid-section .full-game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .main-full-container .game-img-wrapper { height:145px; }
+    .details-container .game-hero-wrapper { grid-template-columns:1fr; }
+    .details-container .game-poster-box { width:min(100%,250px); height:330px; margin:0 auto; }
+    .details-container .screenshots-grid, .details-container .recommended-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+.genre-browser { margin:20px 0 30px; padding:18px; background:#0c1524; border:1px solid #1d2b41; border-radius:14px; }
+.genre-browser-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+.genre-browser-heading h3 { margin:0; color:#f5f8fd; font-size:1rem; }
+.genre-browser-heading a { color:#71b9ff; font-size:.82rem; text-decoration:none; }
+.genre-chip-list { display:flex; flex-wrap:wrap; gap:9px; }
+.genre-chip-list a { display:inline-flex; align-items:center; gap:8px; padding:9px 12px; color:#c5d5e9; background:#101e32; border:1px solid #243750; border-radius:999px; font-size:.8rem; text-decoration:none; transition:background .18s,border-color .18s; }
+.genre-chip-list a:hover { color:#fff; background:#142944; border-color:#2588e8; }
+@media(max-width:700px) { .genre-browser { padding:14px; } .genre-chip-list { gap:7px; } .genre-chip-list a { padding:8px 10px; font-size:.75rem; } }
+.cinematic-backdrop { display:none; }
+.details-section-nav { display:flex; gap:8px; flex-wrap:wrap; padding:10px 0 18px; margin:0 0 18px; border-bottom:1px solid #1d2b41; }
+.details-section-nav a { padding:9px 12px; color:#afc0d6; background:#0d1727; border:1px solid #22334a; border-radius:9px; font-size:.8rem; text-decoration:none; }
+.details-section-nav a:hover { color:#fff; border-color:#2588e8; }
+.details-section-nav + .info-grid-section { scroll-margin-top:90px; }
+#gameHeroContainer, #infoGridSection, #screenshotsGalleryBox, #recommendedSection, #reviewsSection { scroll-margin-top:90px; }
